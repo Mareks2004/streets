@@ -67,16 +67,14 @@
   `main` y carpeta **`/` (root)**. No hay paso de build en Pages: se sube `tailwind.css` ya
   compilado. `node_modules/` está ignorado por `.gitignore`.
   - URL publicada: `https://mareks2004.github.io/streets/`.
-  - **Segunda copia publicada (desde §11-60):** `github.com/Mareks2004/streets2` →
-    `https://mareks2004.github.io/streets2/`, con el **mismo contenido** (remoto extra `streets2`,
-    misma rama `main`, misma carpeta `/`). Como todas las rutas son relativas, el mismo código
-    funciona igual en los dos subdirectorios. Para actualizar las dos:
-    `git push origin main && git push streets2 main`.
-  - **Crear el repo vacío** (solo la primera vez) en la web de GitHub, **sin** README,
-    `.gitignore` ni licencia; luego `git remote add streets2
-    git@github.com:Mareks2004/streets2.git` y `git push -u streets2 main`. Después, en
-    *Settings → Pages*: *Deploy from a branch* → `main` → `/ (root)`. No hay `gh` instalado en
-    esta máquina, así que la creación del repo se hace a mano en el navegador.
+  - **Una sola copia publicada.** Se evaluó publicar una segunda copia en
+    `github.com/Mareks2004/streets2` (`https://mareks2004.github.io/streets2/`), pero **se
+    descartó** por decisión del usuario (§11-60): el único repo/remoto es `origin`. Si algún día
+    se quisiera, bastaría con crear el repo vacío en la web de GitHub (**sin** README,
+    `.gitignore` ni licencia; aquí no hay `gh` ni token), `git remote add streets2
+    git@github.com:Mareks2004/streets2.git`, `git push -u streets2 main` y activar Pages en
+    *Settings → Pages* → *Deploy from a branch* → `main` → `/ (root)`. Como todas las rutas son
+    relativas, el mismo código funcionaría igual en ese subdirectorio.
 - **Páginas sueltas de respaldo:** `destacados.html`, `coleccion.html`, `nueva-coleccion.html` y
   `nosotros.html` son copias que muestran **una sola sección cada una** (con su propio header,
   footer y drawer), para cumplir la rúbrica de "varios archivos .html". La experiencia principal
@@ -1041,8 +1039,8 @@ producto se retiró por decisión de diseño, §11-53).
 - [x] **Responsive en móvil**: se corrigió el desborde horizontal del bloque Catálogo del
       Lookbook (`min-width: 0` + `width: 100%`), que rompía la página por debajo de 768 px
       (§8-18, §11-60). Verificado a 320–430 px en las 5 páginas.
-- [x] **Segunda copia publicada** en `github.com/Mareks2004/streets2`
-      (`https://mareks2004.github.io/streets2/`), mismo contenido (§2, §11-60).
+- [x] **Una sola copia publicada**: se evaluó un segundo repo (`streets2`) pero **se descartó**
+      por decisión del usuario; queda solo `https://mareks2004.github.io/streets/` (§2, §11-60).
 - [ ] **Revisar los precios** de los 6 conjuntos de la marquesina y sus 12 piezas (orientativos,
       puestos a mano en `marquesina.js`).
 - [ ] **Agregar más prendas al catálogo** (el usuario las va pasando; solo hay que añadirlas
@@ -1664,7 +1662,7 @@ producto se retiró por decisión de diseño, §11-53).
       Firefox headless sale con el tema oscuro aplicado (no una página blanca).
     - **Deploy:** GitHub Pages desde la rama `main`, carpeta `/` (root) →
       `https://mareks2004.github.io/streets/`. No hay build en Pages (Tailwind se sube compilado).
-60. **Arreglo responsive (desborde horizontal en móvil) + segunda copia en GitHub (`streets2`).**
+60. **Arreglo responsive (desborde horizontal en móvil).**
     El usuario abrió el sitio en el celular y "no cargó bien": no era (solo) la caché, había un
     **bug real de CSS por debajo de 768 px**. Medido con Firefox headless a 320/360/390/414/768/
     1024/1366 px: la página desbordaba **+313 / +273 / +243 / +219 px** por debajo de 768 y **0**
@@ -1681,14 +1679,13 @@ producto se retiró por decisión de diseño, §11-53).
     263/366/441 × 171/237/286. No se recomprimió ninguna imagen (la foto del hero sigue pesando
     7,7 MB: en datos móviles tarda, pero ya no rompe el layout). No hizo falta recompilar Tailwind
     (no se tocaron clases utilitarias).
-    - **Segunda publicación:** se creó el repo `Mareks2004/streets2` y se subió el mismo
-      contenido (remoto extra `streets2`, rama `main`, carpeta `/`), quedando
-      `https://mareks2004.github.io/streets2/`. Como todas las rutas son relativas, no hubo que
-      cambiar nada del código. A partir de aquí, cada cambio se sube a los dos:
-      `git push origin main && git push streets2 main`. (En esta máquina **no** hay `gh`, así que
-      el repo vacío se crea desde la web de GitHub.)
+    - **Segunda publicación (descartada):** se evaluó subir el mismo contenido a un segundo repo
+      (`github.com/Mareks2004/streets2` → `https://mareks2004.github.io/streets2/`), y se dejó el
+      remoto `streets2` preparado, pero **el usuario prefirió dejar una sola copia publicada**;
+      se eliminó el remoto. Queda solo `origin` → `streets` (§2). (En esta máquina no hay `gh`,
+      así que crear un repo nuevo siempre requiere hacerlo desde la web de GitHub.)
     - Añadida la gotcha **§8-18** y actualizados §1 (el proyecto **sí** es repo git) y §2
-      (deploy de las dos copias).
+      (deploy de la copia publicada).
 
 ---
 
@@ -1712,5 +1709,5 @@ producto se retiró por decisión de diseño, §11-53).
 11. Si un cambio afecta a las animaciones, indicar al usuario que **verifique visualmente**
     en su navegador (el headless no es fiable para anime.js).
 12. **Git:** el proyecto **sí** es un repositorio (rama `main`). Al terminar un cambio, commit en
-    español y `git push origin main`; si existe el remoto `streets2`, subir también
-    (`git push streets2 main`) para que las dos copias publicadas queden iguales (§2, §11-60).
+    español y `git push origin main`. Hoy el único remoto es `origin`; el segundo repo
+    (`streets2`) se descartó (§2, §11-60).
