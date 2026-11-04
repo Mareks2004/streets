@@ -88,10 +88,17 @@ const PRODUCTOS = [
     // dos vistas (3 y 4) se añadieron a ese producto más abajo. Duplicarlo
     // habría mostrado la misma prenda dos veces.
     {
-        id: 'conjunto-mezclilla',
+        // OJO: este id NO puede repetir el del conjunto de la marquesina
+        // ('conjunto-mezclilla' en marquesina.js): son productos distintos
+        // (precio distinto) y compartirían línea en el carrito.
+        id: 'conjunto-mezclilla-azul',
         nombre: 'Conjunto Mezclilla Azul',
         precio: 79990,
         tag: 'Nuevo',
+        // Es un set (chaqueta + pantalón): pide las DOS tallas antes de agregar.
+        // La talla combinada se guarda como "M · 32" (ver tallas.js).
+        tallas: ['superior', 'inferior'],
+        etiquetasTalla: ['Chaqueta', 'Pantalón'],
         // Portada: looks completo (3). Luego frente plano, espalda y detalles.
         fotos: [
             'assets/image/catalogo_completo/conjunto_mezclilla_azul3.jpg',
@@ -102,7 +109,8 @@ const PRODUCTOS = [
         ],
     },
     {
-        id: 'pantalon-mezclilla',
+        // Distinto del pantalón de la marquesina ('pantalon-mezclilla').
+        id: 'pantalon-mezclilla-azul',
         nombre: 'Pantalón Mezclilla Azul',
         precio: 54990,
         tag: 'Nuevo',
@@ -246,6 +254,18 @@ const flecha = (clase, label, path) => `
         </svg>
     </button>`;
 
+/* Selectores de talla de una prenda: ninguno (accesorios), uno (`talla`) o
+   varios (`tallas: [...]`, p. ej. el conjunto chaqueta + pantalón). */
+const selectoresTallasHTML = (p) => {
+    const tipos = p.tallas || (p.talla ? [p.talla] : []);
+
+    return tipos.map((tipo, i) => {
+        const etiqueta = p.etiquetasTalla?.[i];
+        return `<div class="tallas" data-tallas data-talla-tipo="${escapar(tipo)}"${
+            etiqueta ? ` data-talla-etiqueta="${escapar(etiqueta)}"` : ''}></div>`;
+    }).join('');
+};
+
 /* Genera el HTML de una card (mismo diseño que las de Destacados) */
 const crearCard = (p) => {
     const principal = p.fotos[0];
@@ -263,6 +283,10 @@ const crearCard = (p) => {
 
     const tagHTML = p.tag ? `<span class="card__tag">${escapar(p.tag)}</span>` : '';
 
+    // Si la prenda pide varias tallas (conjunto), el botón lo dice en plural
+    // hasta que estén todas elegidas (lo controla tallas.js).
+    const variasTallas = (p.tallas?.length || 0) > 1;
+
     return `
         <article class="card">
             <div class="card__img card__carrusel" data-carrusel
@@ -274,10 +298,11 @@ const crearCard = (p) => {
                 ${tagHTML}
                 <h3 class="card__title">${escapar(p.nombre)}</h3>
                 <p class="card__price">${formatearCLP(p.precio)}</p>
-                ${p.talla ? `<div class="tallas" data-tallas data-talla-tipo="${escapar(p.talla)}"></div>` : ''}
+                ${selectoresTallasHTML(p)}
                 <button class="btn btn--small" data-id="${escapar(p.id)}"
                         data-nombre="${escapar(p.nombre)}"
                         data-precio="${p.precio}"
+                        ${variasTallas ? 'data-etiqueta-pendiente="Elegir tallas"' : ''}
                         data-img="${escapar(principal)}">Agregar</button>
             </div>
         </article>`;

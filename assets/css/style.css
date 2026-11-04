@@ -638,6 +638,18 @@ body.no-scroll { overflow: hidden; }
 
 /* Selector de tallas (píldoras) */
 .tallas { margin-bottom: 14px; }
+
+/* Conjuntos con DOS selectores en la misma card (chaqueta + pantalón): se
+   compacta el segundo para que la card no crezca demasiado. Solo afecta a
+   los selectores consecutivos; las prendas con una sola talla no cambian. */
+.tallas + .tallas {
+    margin-top: -8px;
+    margin-bottom: 12px;
+}
+.tallas + .tallas .tallas__label {
+    font-size: .62rem;
+    margin-bottom: 6px;
+}
 .tallas__label {
     display: block;
     font-size: .68rem;

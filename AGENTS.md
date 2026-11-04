@@ -187,7 +187,7 @@ streets/
         ├── catalogo.js              # Catálogo desplegable del Lookbook (módulo ES)
         ├── marquesina.js            # Marquesina infinita "Nueva Colección" (módulo ES)
         ├── modal-conjunto.js        # Modal flotante de producto/conjunto (módulo ES)
-        ├── tallas.js                # Selector de tallas (superior XS–XL / inferior 28–38) (módulo ES)
+        ├── tallas.js                # Selector de tallas (superior XS–XL / inferior 28–38; soporta 1 o 2 selectores) (módulo ES)
         └── vendor/
             ├── anime.esm.min.js     # anime.js v4.5.0 (bundle ESM minificado, ~119 KB)
             └── lenis.mjs            # Lenis v1.3.27 (scroll suave, bundle ESM, ~33 KB)
@@ -504,8 +504,11 @@ contenedor vacío que rellena `tallas.js`:
 <!-- o data-talla-tipo="inferior" para pantalones/jeans -->
 ```
 `tallas.js` lo rellena con las píldoras (`role="radiogroup"`) y deja el botón "Agregar"
-deshabilitado ("Elegir talla") hasta elegir una. En las cards del catálogo y en las piezas del
-modal lo genera el JS (`catalogo.js` / `modal-conjunto.js`); en Destacados va escrito en el HTML.
+deshabilitado ("Elegir talla") hasta elegir una. **Conjuntos con dos tallas** (p. ej. "Conjunto
+Mezclilla Azul": chaqueta + pantalón) llevan **dos** `<div class="tallas">` seguidos (con
+`data-talla-etiqueta="Chaqueta"` / `"Pantalón"`), y el botón espera a las dos ("Elegir tallas"),
+guardando la talla combinada (`"M · 32"`). En las cards del catálogo y en las piezas del modal lo
+genera el JS (`catalogo.js` / `modal-conjunto.js`); en Destacados va escrito en el HTML.
 
 - `.card__img` mide **300 px** de alto (antes 260) para que las fotos verticales 2:3 respiren.
   Dentro del carrusel de Destacados pasa a `aspect-ratio: 4 / 5` (ver más abajo).
@@ -765,10 +768,19 @@ Colección/Lookbook → Nosotros → Footer → **Responsive** (`@media min-widt
 - Define el array **`PRODUCTOS`** (prendas): **12** = 7 nuevas (`catalogo_completo/`:
   Polera Rosada, Polera Azul, Hoodie Negro, Perfect hoodie negro, Conjunto Mezclilla Azul,
   Pantalón Mezclilla Azul y Polera con Diseño Azul) + las 5 de Destacados (con sus mismos `id`
-  para que el carrito las una). Cada producto: `{ id, nombre, precio, tag?, talla?, fotos[] }`;
-  `fotos[0]` es la portada y la miniatura del carrito. `talla` es `'superior'` (poleras, hoodies,
-  chaquetas) o `'inferior'` (pantalones/jeans); el "Conjunto Mezclilla Azul" **no** lleva `talla`
-  (es un set).
+  para que el carrito las una). Cada producto: `{ id, nombre, precio, tag?, talla?, tallas?,
+  etiquetasTalla?, fotos[] }`; `fotos[0]` es la portada y la miniatura del carrito. `talla` es
+  `'superior'` (poleras, hoodies, chaquetas) o `'inferior'` (pantalones/jeans).
+- **Conjuntos con dos tallas:** el "Conjunto Mezclilla Azul" (chaqueta + pantalón) lleva
+  `tallas: ['superior', 'inferior']` + `etiquetasTalla: ['Chaqueta', 'Pantalón']`: su card muestra
+  **dos selectores** y el botón "Agregar" espera a las **dos** tallas ("Elegir tallas" → "Agregar").
+  La talla se guarda combinada (`"M · 32"`). Lo resuelve `selectoresTallasHTML(p)` (pinta 0, 1 o N
+  `.tallas[data-tallas]`) + el gating multi-selector de `tallas.js` (§7.12).
+- **Ids únicos:** el `id` es la clave del carrito (`id::talla`), así que **no puede repetirse**
+  entre dos productos distintos. Aquí el conjunto y el pantalón de mezclilla son
+  `conjunto-mezclilla-azul` y `pantalon-mezclilla-azul` justo para no chocar con los de
+  `marquesina.js` (`conjunto-mezclilla`, `pantalon-mezclilla`), que son otros productos y otros
+  precios. Ver §8-19.
 - Define el array **`ACCESORIOS`** (3 piezas de `assets/image/accesorios/`): Billetera ($9.990),
   Bolso ($19.990) y Cinturón ($12.990), con la misma forma `{ id, nombre, precio, tag?, fotos[] }`.
 - **Ojo con el "Hoodie Verde":** sus fotos `hoodie_verde1/2.jpg` son **byte a byte** las mismas
@@ -778,7 +790,8 @@ Colección/Lookbook → Nosotros → Footer → **Responsive** (`@media min-widt
   añadir una prenda, comparar hashes con lo ya existente para no duplicar productos.
 - **Render:** genera el HTML de cada `.card` (mismo diseño que Destacados: `.card__img card__carrusel`
   con `[data-carrusel]`, `.card__foto`, flechas, `.card__tag`, `.card__title`, `.card__price`,
-  el selector `.tallas[data-tallas]` cuando `p.talla` y botón "Agregar" con `data-*`) con
+  los selectores `.tallas[data-tallas]` (`selectoresTallasHTML(p)`: 0, 1 o 2) y botón "Agregar"
+  con `data-*`) con
   `crearCard()` y lo vuelca en la grilla correspondiente. Las cards
   **no** abren modal. Los arrays **`PRODUCTOS`** y **`ACCESORIOS`** son locales de este módulo. El
   helper **`montarCatalogo(gridId, botonId, catalogoId, productos)`** renderiza + conecta el toggle
@@ -867,19 +880,40 @@ Colección/Lookbook → Nosotros → Footer → **Responsive** (`@media min-widt
   `marquesina.js` (sin dependencias circulares).
 - **Tallas de las piezas:** cada pieza del conjunto lleva su selector (`.tallas[data-tallas]`)
   cuando tiene campo `talla` (`'superior'` o `'inferior'`); `abrir()` llama a `inicializarTallas`
-  sobre `#modal-piezas`. El botón "Agregar el conjunto completo" **no** pide talla (es un set).
+  sobre `#modal-piezas`. El botón **"Agregar el conjunto completo"** (`#modal-agregar`, en
+  `index.html` y `nueva-coleccion.html`) lleva `data-tallas-todas` y arranca **deshabilitado** con
+  el texto "Elegir tallas": `actualizarTallas()` (de `tallas.js`) lo habilita —"Agregar el conjunto
+  completo", vía `data-etiqueta-listo`— solo cuando **las 2 piezas** tienen talla, y escribe la
+  combinada (`"M · 32"`) en `data-talla`. En `abrir()` los `data-*` y la etiqueta se fijan **antes**
+  de `inicializarTallas`/`actualizarTallas` (si no, el texto se pisa), se borra la talla anterior
+  (`delete agregarBtn.dataset.talla`) y al reabrir el modal vuelve a pedir las dos tallas.
+- **Añadir una pieza con talla** a un conjunto: basta con darle `talla` en `piezas` (§7.10); el
+  modal lo pide automáticamente.
 
 ### 7.12 `tallas.js` (módulo ES) — selector de tallas
 - Define **`TALLAS_SUPERIOR`** (`XS, S, M, L, XL`) e **`TALLAS_INFERIOR`** (`28, 30, 32, 34, 36, 38`).
   Todo es **unisex**: un solo set, sin distinguir hombre/mujer.
 - **`inicializarTallas(raiz = document)`**: rellena cada contenedor `[data-tallas]` (que en el
   HTML va vacío, con `data-talla-tipo="superior"|"inferior"`) con sus píldoras (`role="radiogroup"`,
-  navegable con flechas/Enter/Espacio) y enlaza la selección con el botón "Agregar" de la
-  card/pieza (`closest('.card__body, .modal__pieza-info') → .btn[data-id]`): arranca
-  **deshabilitado** ("Elegir talla"), y al elegir se habilita ("Agregar") escribiendo `data-talla`
-  (que `carrito.js` lee). La talla **no se reinicia** al agregar.
+  navegable con flechas/Enter/Espacio). Una card o pieza puede tener **uno o varios** selectores.
+- **`actualizarTallas(boton)`** (exportada) sincroniza un botón con las tallas de las que depende:
+  - **Card / pieza** → los `[data-tallas]` de su bloque (`.card__body` o `.modal__pieza-info`).
+  - **Conjunto completo** → si el botón lleva **`data-tallas-todas`**, los `[data-tallas]` de
+    `#modal-piezas` (todas las piezas del modal). Es así porque `#modal-agregar` vive fuera de las
+    piezas, en `.modal__inner`.
+  - Si falta alguna talla: `disabled` + texto pendiente (`data-etiqueta-pendiente`, por defecto
+    "Elegir talla"; en los conjuntos "Elegir tallas"). Si están todas: habilitado, texto
+    `data-etiqueta-listo` (por defecto "Agregar") y `data-talla` **combinada** (`"M"`,
+    `"M · 32"`) que `carrito.js` lee. Sin selectores (accesorios, prendas sin talla) no se toca el
+    botón.
+- **Etiquetas de cada selector:** por defecto "Talla" / "Talla (cintura)"; se sobrescriben con
+  `data-talla-etiqueta="Chaqueta"` (lo usa el conjunto de mezclilla).
+- La talla **no se reinicia** al agregar; se puede cambiar y agregar otra línea.
 - Se **auto-inicializa** al cargar (para las 5 cards estáticas de Destacados) y la reutilizan
-  `catalogo.js` y `modal-conjunto.js` para los contenidos que renderizan después.
+  `catalogo.js` y `modal-conjunto.js` para los contenidos que renderizan después. Cada contenedor
+  se marca con `data-tallas-listo` para no duplicar listeners.
+- **CSS:** `.tallas` + `.tallas` compacta el segundo selector de una card (conjuntos) para que no
+  crezca de más; las prendas con una sola talla no cambian.
 
 ---
 
@@ -995,6 +1029,14 @@ Estas son trampas reales que ya costaron tiempo. No repetirlas:
     mirar: hay que medir `document.documentElement.scrollWidth` vs `clientWidth` a 320–430 px
     (§10). Afecta a `index.html` y a `coleccion.html` (mismo `style.css`).
 
+19. **Dos productos distintos con el mismo `id` se "fusionan" en el carrito.** La clave de línea
+    es `id::talla` (§7.4), así que si el catálogo y la marquesina usan el mismo `id` con la misma
+    talla, el carrito suma cantidades y **cobra el precio del primero que se agregó**. Pasó con
+    `conjunto-mezclilla` y `pantalon-mezclilla` (el set del catálogo cuesta $79.990 y el de la
+    marquesina $69.990). → Al añadir prendas/conjuntos, buscar el `id` con `grep` en `catalogo.js`
+    y `marquesina.js`; si se repite y son productos distintos, renombrar (aquí quedaron
+    `conjunto-mezclilla-azul` / `pantalon-mezclilla-azul`).
+
 ---
 
 ## 9. Estado actual y pendientes
@@ -1035,7 +1077,10 @@ producto se retiró por decisión de diseño, §11-53).
 - [x] **Tallas en las prendas**: selector de píldoras obligatorio (sin preselección). Parte de
       arriba `XS, S, M, L, XL`; parte de abajo (pantalones/jeans) cintura `28, 30, 32, 34, 36, 38`;
       todo **unisex**. El carrito separa líneas por `id::talla` y muestra "Talla: …" (§7.12, §11-56).
-      Pendiente opcional: tallas específicas por género si algún día se quiere separar hombre/mujer.
+      **Conjuntos**: el "Conjunto Mezclilla Azul" del catálogo pide **dos** tallas (chaqueta +
+      pantalón) y el botón "Agregar el conjunto completo" del modal también (guarda `"M · 32"`,
+      §7.11, §11-61). Pendiente opcional: tallas específicas por género si algún día se quiere
+      separar hombre/mujer.
 - [x] **Responsive en móvil**: se corrigió el desborde horizontal del bloque Catálogo del
       Lookbook (`min-width: 0` + `width: 100%`), que rompía la página por debajo de 768 px
       (§8-18, §11-60). Verificado a 320–430 px en las 5 páginas.
@@ -1686,6 +1731,42 @@ producto se retiró por decisión de diseño, §11-53).
       así que crear un repo nuevo siempre requiere hacerlo desde la web de GitHub.)
     - Añadida la gotcha **§8-18** y actualizados §1 (el proyecto **sí** es repo git) y §2
       (deploy de la copia publicada).
+
+61. **Tallas dobles en conjuntos (catálogo y modal).**
+    El usuario pidió que el "Conjunto Mezclilla Azul" del catálogo pregunte las tallas y que el
+    botón "Agregar el conjunto completo" de la marquesina también las pida. Cambios:
+    - `tallas.js` reescrito: `actualizarTallas(boton)` es **exportada** y resuelve uno o **varios**
+      selectores. Los botones de card/pieza usan su bloque (`.card__body` / `.modal__pieza-info`);
+      `#modal-agregar` lleva **`data-tallas-todas`** y depende de los `[data-tallas]` de
+      `#modal-piezas`. Textos configurables (`data-etiqueta-pendiente` / `data-etiqueta-listo`) y
+      `data-talla` **combinada** (`"M · 32"`), que `carrito.js` ya sabía usar como clave
+      (`id::talla`). Se mantiene `data-etiqueta` para el feedback "Agregado ✓".
+    - `catalogo.js`: `conjunto-mezclilla` pasa a `tallas: ['superior','inferior']` +
+      `etiquetasTalla: ['Chaqueta','Pantalón']`; nuevo helper `selectoresTallasHTML(p)` (0, 1 o N
+      selectores) y el botón "Agregar" usa `data-etiqueta-pendiente="Elegir tallas"` cuando hay
+      más de una.
+    - `modal-conjunto.js`: importa `actualizarTallas`; en `abrir()` fija los `data-*` y la etiqueta
+      **antes** de `inicializarTallas`/`actualizarTallas`, borra `data-talla` y deja el botón
+      bloqueado hasta que las 2 piezas tengan talla.
+    - `index.html` y `nueva-coleccion.html`: `#modal-agregar` con `data-tallas-todas`,
+      `data-etiqueta-pendiente="Elegir tallas"`, `data-etiqueta-listo="Agregar el conjunto
+      completo"`, `disabled` y texto "Elegir tallas".
+    - `style.css`: `.tallas + .tallas` (margen compacto + etiqueta más chica) para la card con dos
+      selectores.
+    - **Bug encontrado al verificar:** `conjunto-mezclilla` y `pantalon-mezclilla` estaban
+      repetidos en `catalogo.js` y `marquesina.js` siendo productos distintos (precios distintos):
+      con la misma talla se fusionaban en una línea del carrito. Se renombraron los del catálogo a
+      `conjunto-mezclilla-azul` / `pantalon-mezclilla-azul` (§8-19).
+    Verificado por HTTP (Firefox headless + beacons): la card de mezclilla tiene 2 selectores
+    (5 + 6 píldoras, etiquetas "Chaqueta"/"Pantalón"), "Agregar" deshabilitado ("Elegir tallas")
+    hasta elegir ambas, luego `data-talla="M · 32"`; al agregar dos veces la misma talla sube la
+    cantidad (1 línea); el carrito muestra "Talla: M · 32". Los 6 conjuntos del modal abren con
+    `#modal-agregar` deshabilitado y se habilita al elegir las 2 tallas (`"M · 32"`), se resetea al
+    reabrir, y al agregar abre el drawer; el conjunto del catálogo y el de la marquesina con la
+    misma talla quedan en **líneas separadas**. Sin desborde horizontal (`scrollWidth ==
+    clientWidth` a 320/375/414 px en index, destacados, coleccion, nueva-coleccion y nosotros).
+    Queda **por confirmar con el usuario** que el conjunto sea chaqueta + pantalón (las etiquetas
+    de los selectores) y revisar el aspecto de la card con dos selectores.
 
 ---
 

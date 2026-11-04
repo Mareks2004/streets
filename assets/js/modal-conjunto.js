@@ -6,7 +6,9 @@
 
    - Al pulsar la portada de una card se muestran las 2 piezas que
      lo completan, cada una con su foto, nombre y precio, más
-     "Agregar el conjunto completo".
+     "Agregar el conjunto completo". Ese botón pide la talla de las
+     DOS piezas antes de habilitarse ("Elegir tallas" → "Agregar el
+     conjunto completo"); la talla se guarda combinada ("M · 32").
 
    (Las cards de Destacados, Catálogo y Accesorios NO abren este
    modal: solo muestran sus carruseles de fotos y el botón "Agregar".)
@@ -28,7 +30,7 @@
 
 import { formatearCLP } from './carrito.js';
 import { CONJUNTOS } from './marquesina.js';
-import { inicializarTallas } from './tallas.js';
+import { inicializarTallas, actualizarTallas } from './tallas.js';
 
 /* ---------- Elementos ---------- */
 const overlay    = document.getElementById('modal-overlay');
@@ -79,15 +81,20 @@ const abrir = ({ eyebrow, nombre, precioValor, piezas, accion }) => {
             </div>
         </div>`).join('');
 
-    // Activa los selectores de talla de las piezas recién generadas.
-    inicializarTallas(piezasWrap);
-
-    // Botón de acción inferior ("Agregar el conjunto completo")
-    agregarBtn.textContent = accion.texto;
+    // Botón de acción inferior ("Agregar el conjunto completo"): primero los
+    // datos y la etiqueta, y al final el estado (depende de las 2 tallas).
     agregarBtn.dataset.id = accion.id;
     agregarBtn.dataset.nombre = accion.nombre;
     agregarBtn.dataset.precio = String(accion.precio);
     agregarBtn.dataset.img = accion.img;
+    agregarBtn.dataset.etiquetaListo = accion.texto;
+    delete agregarBtn.dataset.talla;
+
+    // Activa los selectores de talla de las piezas recién generadas. El botón
+    // del conjunto completo queda bloqueado ("Elegir tallas") hasta que se
+    // elija la talla de TODAS las piezas (data-tallas-todas, ver tallas.js).
+    inicializarTallas(piezasWrap);
+    actualizarTallas(agregarBtn);
 
     overlay.classList.add('active');
     modal.classList.add('active');

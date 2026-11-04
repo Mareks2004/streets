@@ -10,10 +10,21 @@
    con sus píldoras y enlaza la selección con el botón "Agregar" de la
    card/pieza:
    - El botón arranca DESHABILITADO con el texto "Elegir talla".
-   - Al elegir una talla se habilita ("Agregar") y se le escribe
-     `data-talla`, que carrito.js lee para identificar la línea.
+   - Al elegir la talla (o TODAS las tallas, si la card tiene varias) se
+     habilita y se le escribe `data-talla` ("M" o "M · 32"), que carrito.js
+     lee para identificar la línea.
    - La selección NO se reinicia al agregar (puedes cambiar de talla y
      agregar otra línea).
+
+   Varias tallas en un mismo bloque:
+   - Una card puede tener 1 selector (prenda normal) o 2 (conjuntos: chaqueta
+     + pantalón). El botón "Agregar" de la card espera a que estén TODAS.
+   - En el modal de conjuntos, `#modal-agregar` lleva `data-tallas-todas` y
+     espera a las tallas de TODAS las piezas del modal (ver más abajo).
+
+   Etiquetas:
+   - Por defecto "Talla" / "Talla (cintura)".
+   - Se puede sobrescribir con `data-talla-etiqueta="Chaqueta"` en el div.
 
    Las píldoras forman un `role="radiogroup"` navegable con teclado
    (flechas mueven y eligen; Enter/Espacio eligen la actual).
@@ -27,6 +38,11 @@ export const TALLAS_INFERIOR = ['28', '30', '32', '34', '36', '38'];
 const LISTAS   = { superior: TALLAS_SUPERIOR, inferior: TALLAS_INFERIOR };
 const ETIQUETAS = { superior: 'Talla', inferior: 'Talla (cintura)' };
 
+/* Ámbitos donde vive el botón que controla un selector:
+   - .card__body      → botón "Agregar" de la card
+   - .modal__pieza-info → botón "Agregar" de una pieza del conjunto */
+const AMBITO_BOTON = '.card__body, .modal__pieza-info';
+
 const escapar = (texto) => String(texto)
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
@@ -35,9 +51,9 @@ const escapar = (texto) => String(texto)
     .replace(/'/g, '&#39;');
 
 /* Contenido interno del selector: etiqueta + píldoras */
-const contenidoTallasHTML = (tipo) => {
+const contenidoTallasHTML = (tipo, etiquetaPropia) => {
     const lista = LISTAS[tipo] || TALLAS_SUPERIOR;
-    const etiqueta = ETIQUETAS[tipo] || 'Talla';
+    const etiqueta = etiquetaPropia || ETIQUETAS[tipo] || 'Talla';
 
     const opciones = lista.map((talla, i) => `
         <button type="button" class="tallas__opcion" role="radio"
@@ -45,18 +61,71 @@ const contenidoTallasHTML = (tipo) => {
                 tabindex="${i === 0 ? 0 : -1}">${escapar(talla)}</button>`).join('');
 
     return `
-        <span class="tallas__label">${etiqueta}</span>
+        <span class="tallas__label">${escapar(etiqueta)}</span>
         <div class="tallas__opciones">${opciones}</div>`;
 };
 
-/* El botón "Agregar" de la card/pieza que contiene este selector */
-const botonAgregar = (grupo) =>
-    grupo.closest('.card__body, .modal__pieza-info')?.querySelector('.btn[data-id]') || null;
+/* Talla marcada en un selector (o '' si no hay ninguna) */
+const tallaElegida = (grupo) =>
+    grupo.querySelector('.tallas__opcion.is-activa')?.dataset.talla || '';
 
-/* Marca una opción como elegida y sincroniza el botón "Agregar" */
+/* Selectores de talla de los que depende un botón */
+const selectoresDe = (boton) => {
+    // El botón "Agregar el conjunto completo" depende de TODAS las piezas.
+    if (boton.hasAttribute('data-tallas-todas')) {
+        const modal = boton.closest('.modal__inner');
+        return modal ? Array.from(modal.querySelectorAll('#modal-piezas [data-tallas]')) : [];
+    }
+    // El resto (cards y piezas): los selectores de su propio bloque.
+    const ambito = boton.closest(AMBITO_BOTON);
+    return ambito ? Array.from(ambito.querySelectorAll('[data-tallas]')) : [];
+};
+
+const textoPendiente = (boton) => boton.dataset.etiquetaPendiente || 'Elegir talla';
+const textoListo     = (boton) => boton.dataset.etiquetaListo || 'Agregar';
+
+/* Sincroniza un botón con las tallas elegidas (1 o varias).
+   - Si falta alguna talla → deshabilitado y texto pendiente.
+   - Si están todas → habilitado, `data-talla` combinada ("M · 32") y texto listo. */
+export const actualizarTallas = (boton) => {
+    if (!boton) return;
+
+    const selectores = selectoresDe(boton);
+    if (!selectores.length) return; // accesorios y prendas sin talla: no se tocan
+
+    const elegidas = selectores.map(tallaElegida);
+    const completo = elegidas.every(Boolean);
+
+    boton.disabled = !completo;
+
+    if (completo) {
+        boton.dataset.talla = elegidas.join(' · ');
+        boton.textContent = textoListo(boton);
+        boton.dataset.etiqueta = textoListo(boton);
+    } else {
+        delete boton.dataset.talla;
+        boton.textContent = textoPendiente(boton);
+        boton.dataset.etiqueta = textoPendiente(boton);
+    }
+};
+
+/* Botones afectados al cambiar un selector:
+   - el de su propio bloque (card / pieza),
+   - y el "conjunto completo" del modal, si el selector vive en un modal. */
+const botonesDe = (grupo) => {
+    const botones = new Set();
+
+    const ambito = grupo.closest(AMBITO_BOTON);
+    if (ambito) ambito.querySelectorAll('.btn[data-id]').forEach((b) => botones.add(b));
+
+    const modal = grupo.closest('.modal__inner');
+    if (modal) modal.querySelectorAll('.btn[data-id][data-tallas-todas]').forEach((b) => botones.add(b));
+
+    return botones;
+};
+
+/* Marca una opción como elegida y sincroniza los botones que dependen de ella */
 const elegir = (grupo, opcion) => {
-    const talla = opcion.dataset.talla;
-
     grupo.querySelectorAll('.tallas__opcion').forEach((btn) => {
         const activa = btn === opcion;
         btn.classList.toggle('is-activa', activa);
@@ -64,13 +133,7 @@ const elegir = (grupo, opcion) => {
         btn.tabIndex = activa ? 0 : -1;
     });
 
-    const agregar = botonAgregar(grupo);
-    if (agregar) {
-        agregar.dataset.talla = talla;
-        agregar.disabled = false;
-        agregar.textContent = 'Agregar';
-        agregar.dataset.etiqueta = 'Agregar';
-    }
+    botonesDe(grupo).forEach(actualizarTallas);
 };
 
 /* Mueve el foco y elige la opción siguiente/anterior (comportamiento de radiogroup) */
@@ -90,18 +153,14 @@ export const inicializarTallas = (raiz = document) => {
     raiz.querySelectorAll('[data-tallas]:not([data-tallas-listo])').forEach((grupo) => {
         const tipo = grupo.dataset.tallaTipo || 'superior';
 
-        // Si viene vacío (HTML estático), se rellena con las píldoras.
+        // Si viene vacío (HTML estático o card generada por JS), se rellena.
         if (!grupo.querySelector('.tallas__opciones')) {
-            grupo.innerHTML = contenidoTallasHTML(tipo);
+            grupo.innerHTML = contenidoTallasHTML(tipo, grupo.dataset.tallaEtiqueta);
         }
 
-        // Estado inicial del botón "Agregar": bloqueado hasta elegir talla.
-        const agregar = botonAgregar(grupo);
-        if (agregar) {
-            agregar.disabled = true;
-            agregar.textContent = 'Elegir talla';
-            agregar.dataset.etiqueta = 'Elegir talla';
-        }
+        // Estado inicial de los botones que dependen de este selector:
+        // bloqueados hasta elegir la talla (o todas las tallas).
+        botonesDe(grupo).forEach(actualizarTallas);
 
         // Clic / táctil: elegir la píldora pulsada.
         grupo.addEventListener('click', (e) => {
