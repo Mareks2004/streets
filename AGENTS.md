@@ -22,7 +22,8 @@
 - **Rubro:** venta de ropa urbana / streetwear con identidad chilena.
 - **Filosofía de diseño:** dark, moderna y urbana.
 - **Idioma:** todo el contenido, comentarios de código y textos de interfaz **en español**.
-- **Control de versiones:** **NO** es un repositorio git. No hay commits ni ramas.
+- **Control de versiones:** **SÍ** es un repositorio git (desde §11-59). Rama `main`, remoto
+  `origin` = `git@github.com:Mareks2004/streets.git`. Se publica con GitHub Pages (§2).
 - **🔴 Regla de seguridad:** el proyecto **NO está en la raíz del sistema**. Su ruta real está en §2. No asumas que `~/index.html` o `~/src/` son el proyecto.
 
 ### 1.1 Relación con la copia de la raíz del home (¡importante!)
@@ -65,6 +66,17 @@
 - **Deploy en GitHub Pages:** repo `github.com/Mareks2004/streets`, publicación desde la rama
   `main` y carpeta **`/` (root)**. No hay paso de build en Pages: se sube `tailwind.css` ya
   compilado. `node_modules/` está ignorado por `.gitignore`.
+  - URL publicada: `https://mareks2004.github.io/streets/`.
+  - **Segunda copia publicada (desde §11-60):** `github.com/Mareks2004/streets2` →
+    `https://mareks2004.github.io/streets2/`, con el **mismo contenido** (remoto extra `streets2`,
+    misma rama `main`, misma carpeta `/`). Como todas las rutas son relativas, el mismo código
+    funciona igual en los dos subdirectorios. Para actualizar las dos:
+    `git push origin main && git push streets2 main`.
+  - **Crear el repo vacío** (solo la primera vez) en la web de GitHub, **sin** README,
+    `.gitignore` ni licencia; luego `git remote add streets2
+    git@github.com:Mareks2004/streets2.git` y `git push -u streets2 main`. Después, en
+    *Settings → Pages*: *Deploy from a branch* → `main` → `/ (root)`. No hay `gh` instalado en
+    esta máquina, así que la creación del repo se hace a mano en el navegador.
 - **Páginas sueltas de respaldo:** `destacados.html`, `coleccion.html`, `nueva-coleccion.html` y
   `nosotros.html` son copias que muestran **una sola sección cada una** (con su propio header,
   footer y drawer), para cumplir la rúbrica de "varios archivos .html". La experiencia principal
@@ -292,7 +304,7 @@ Secciones, en orden:
 | Header | `#header` | **Transparente arriba** (deja ver el fondo del hero; **sin foto propia**, para no repetirla en una banda con otro recorte) y **oscuro + blur al hacer scroll** (`.scrolled`: `rgba(10,10,10,.85)` + `backdrop-filter: blur(12px)` + borde). Logo `STR<span>EETS</span>` (dos tonos), `<nav id="nav">` con 5 enlaces, botón carrito (`#cart-open` + badge `#cart-badge`) y botón hamburguesa (`#nav-toggle`). |
 | Hero | `#inicio` | **Fondo con la foto `assets/image/STREETS.jpg`** en `.hero__bg` (ver nota abajo), `.hero__subtitle`, **`h1.hero__title` = "STREETS"** con la fuente **Bahiana** (`--font-hero`), `.hero__text`, botones y `.hero__scroll`. |
 | Destacados | `#destacados` | **Carrusel apilado (stacked)** (`.destacados__carrusel`) con **5 `article.card`** en capas: la activa al centro (al frente, sombra pronunciada), las adyacentes y exteriores por detrás (más chicas y atenuadas). Flechas SVG circulares (`z-40`), puntos de paginación y transición `transform/opacity/filter` al cambiar (ver §6 y §7.7). Las cards **no** abren modal: solo muestran su carrusel de fotos y el botón "Agregar". |
-| Colección / Lookbook | `#coleccion` | `.lookbook` con **2 `.lookbook__item`**: el grande `--foto` (Catálogo) y **Accesorios `--img`**. Ambos usan foto real con `object-fit: cover` (rellenan recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, sin salirse). El grande conserva su **proporción apaisada** con `aspect-ratio: 1024/443` (marca la altura de la fila); Accesorios usa una foto **vertical** con un **sombreado** (`::after`). En tablet/desktop van **lado a lado** (`3fr 2fr`, foto a la izquierda más ancha); en móvil quedan **apilados** (260 px). El `.lookbook__overlay` va **siempre** superpuesto al pie (`position: absolute`) sobre la foto, en todas las vistas. Ambos bloques llevan botón "Explorar". |
+| Colección / Lookbook | `#coleccion` | `.lookbook` con **2 `.lookbook__item`**: el grande `--foto` (Catálogo) y **Accesorios `--img`**. Ambos usan foto real con `object-fit: cover` (rellenan recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, sin salirse). El grande conserva su **proporción apaisada** con `aspect-ratio: 1024/443` (marca la altura de la fila) y lleva **`width: 100%`** (con `min-width: 0` en `.lookbook__item`) para que **en móvil no desborde la columna** (§11-60); Accesorios usa una foto **vertical** con un **sombreado** (`::after`). En tablet/desktop van **lado a lado** (`3fr 2fr`, foto a la izquierda más ancha); en móvil quedan **apilados** (260 px). El `.lookbook__overlay` va **siempre** superpuesto al pie (`position: absolute`) sobre la foto, en todas las vistas. Ambos bloques llevan botón "Explorar". |
 | Nueva Colección | `#nueva-coleccion` | **Marquesina infinita** (`.marquesina__escena` → `.marquesina__viewport` → `.marquesina__track`): 6 `article.card` de conjuntos que se desplazan solas en bucle (scroll horizontal con `requestAnimationFrame`, controlado por `marquesina.js`). A los extremos hay **dos flechas** (`.marquesina__flecha`) para saltar de producto en producto. La portada de cada card es un `<button class="marquesina__abrir">` que abre el **modal de piezas** (`#modal-conjunto`) con las 2 prendas que completan el conjunto, sus precios y botones "Agregar". Ver subsección siguiente, §7.10 y §7.11. |
 | Nosotros | `#nosotros` | `.about__img` (foto real `assets/image/historia/historia.png`, 598x798 vertical, con `object-fit: cover` y **zoom sutil contenido** al hover) + `.about__text`. |
 | Footer | — | Marca, enlaces y redes (logos de Instagram, WhatsApp y Facebook en `.footer__icons`, imágenes PNG de `assets/image/redes_sociales/`). |
@@ -352,6 +364,11 @@ El bloque grande del Lookbook (`#coleccion`) usa la foto real
   `object-position: center`, de modo que **llena el bloque sin deformarse** (recorta lo que sobra).
   Como el bloque conserva su proporción apaisada (`aspect-ratio: 1024 / 443`) en tablet/desktop, la
   foto encaja sin recorte visible; en móvil el bloque es más alto (260 px) y sí recorta arriba/abajo.
+- **⚠️ Ancho en móvil (bug corregido, §11-60):** `.lookbook__item--foto` lleva **`width: 100%`** y
+  `.lookbook__item` lleva **`min-width: 0`**. Sin eso, en móvil la altura fija de 260 px + el
+  `aspect-ratio: 1024/443` calculaban un ancho automático de **≈601 px** dentro de una columna de
+  ~338 px: el bloque desbordaba a la derecha (página "rota" en el celular, con ~300 px de scroll
+  horizontal) aunque en ≥768 px se viera bien. No quitar ninguna de las dos reglas. Ver §8-18.
 - **Texto:** el `.lookbook__overlay` va **siempre** superpuesto al pie (`position: absolute;
   inset: auto 0 0 0`), sobre la foto, en todas las vistas (igual que Accesorios).
 - **Hover:** el `::before` con zoom se anula en este bloque; en su lugar, `.lookbook__foto` hace un
@@ -969,6 +986,17 @@ Estas son trampas reales que ya costaron tiempo. No repetirlas:
     4 páginas, o quedarán desincronizadas. Para borrarlas basta con eliminar esos 4 archivos:
     no rompen nada del sitio principal.
 
+18. **`aspect-ratio` + altura fija = ANCHO automático enorme; en una columna de grid desborda.**
+    El bloque Catálogo del Lookbook tenía `.lookbook__item--foto { aspect-ratio: 1024/443 }` y
+    heredaba `height: 260px` en móvil. Como no tenía `width`, el navegador sacaba el ancho de la
+    proporción (**260 × 1024/443 ≈ 601 px**) y lo metía en una columna de ~338 px: la página
+    quedaba con **~300 px de scroll horizontal** en el celular (y `body { overflow-x: hidden }`
+    no lo arregla, solo lo recorta). Además, una celda de grid/flex tiene `min-width: auto` por
+    defecto, así que tampoco se encoge. → Fijar **`width: 100%`** al elemento con `aspect-ratio`
+    (así manda la altura) y **`min-width: 0`** al ítem del grid. Y para comprobarlo no basta con
+    mirar: hay que medir `document.documentElement.scrollWidth` vs `clientWidth` a 320–430 px
+    (§10). Afecta a `index.html` y a `coleccion.html` (mismo `style.css`).
+
 ---
 
 ## 9. Estado actual y pendientes
@@ -1010,6 +1038,11 @@ producto se retiró por decisión de diseño, §11-53).
       arriba `XS, S, M, L, XL`; parte de abajo (pantalones/jeans) cintura `28, 30, 32, 34, 36, 38`;
       todo **unisex**. El carrito separa líneas por `id::talla` y muestra "Talla: …" (§7.12, §11-56).
       Pendiente opcional: tallas específicas por género si algún día se quiere separar hombre/mujer.
+- [x] **Responsive en móvil**: se corrigió el desborde horizontal del bloque Catálogo del
+      Lookbook (`min-width: 0` + `width: 100%`), que rompía la página por debajo de 768 px
+      (§8-18, §11-60). Verificado a 320–430 px en las 5 páginas.
+- [x] **Segunda copia publicada** en `github.com/Mareks2004/streets2`
+      (`https://mareks2004.github.io/streets2/`), mismo contenido (§2, §11-60).
 - [ ] **Revisar los precios** de los 6 conjuntos de la marquesina y sus 12 piezas (orientativos,
       puestos a mano en `marquesina.js`).
 - [ ] **Agregar más prendas al catálogo** (el usuario las va pasando; solo hay que añadirlas
@@ -1037,6 +1070,12 @@ producto se retiró por decisión de diseño, §11-53).
   firefox --headless --profile $(mktemp -d) --screenshot /tmp/x.png \
     "http://localhost:8777/index.html" 2>&1 | grep -iE "syntaxerror|error"
   ```
+- **Comprobar que NO haya scroll horizontal (responsive):** el bug de §11-60 no se ve en una
+  captura; hay que medir. En Firefox headless a 320–430 px, `document.documentElement.scrollWidth`
+  debe ser **igual** a `clientWidth` (0 de desborde) en **las 5 páginas**. Ojo: las cards que
+  asoman a los lados en Destacados y las del track de la marquesina **sí** quedan fuera del
+  viewport a propósito (las recorta su propio scroller / `body { overflow-x: hidden }`); no
+  cuentan como desborde si `scrollWidth == clientWidth`.
 - **Comprobar rutas rotas:** revisar que todas las referencias locales devuelvan 200. Tras el
   cambio a estructura plana se validaron 214 referencias (HTML + arrays de JS) → 0 errores.
   ```bash
@@ -1625,6 +1664,31 @@ producto se retiró por decisión de diseño, §11-53).
       Firefox headless sale con el tema oscuro aplicado (no una página blanca).
     - **Deploy:** GitHub Pages desde la rama `main`, carpeta `/` (root) →
       `https://mareks2004.github.io/streets/`. No hay build en Pages (Tailwind se sube compilado).
+60. **Arreglo responsive (desborde horizontal en móvil) + segunda copia en GitHub (`streets2`).**
+    El usuario abrió el sitio en el celular y "no cargó bien": no era (solo) la caché, había un
+    **bug real de CSS por debajo de 768 px**. Medido con Firefox headless a 320/360/390/414/768/
+    1024/1366 px: la página desbordaba **+313 / +273 / +243 / +219 px** por debajo de 768 y **0**
+    a partir de 768. Causa: el bloque **Catálogo** del Lookbook (`.lookbook__item--foto`) tenía
+    `aspect-ratio: 1024/443` + la `height: 260px` del móvil y **ningún `width`**, así que su ancho
+    se calculaba solo (**≈601 px**) dentro de una columna de ~338 px. Arreglo (solo
+    `assets/css/style.css`, 2 declaraciones + comentarios):
+    - `.lookbook__item { min-width: 0 }` — permite que la celda del grid encoja.
+    - `.lookbook__item--foto { width: 100% }` — en móvil llena la columna (manda la altura de
+      260 px) y el `aspect-ratio` solo actúa desde 768 px, donde la altura es automática.
+    Verificado después del arreglo: `scrollWidth == clientWidth` a **320/360/375/390/414/430 px**
+    (0 px de desborde) en **las 5 páginas**; el Lookbook mide 268/308/338 × 260 en móvil y
+    395×171 / 548×237 / 661×286 en 768/1024/1366 (proporción 2,31 intacta); Accesorios
+    263/366/441 × 171/237/286. No se recomprimió ninguna imagen (la foto del hero sigue pesando
+    7,7 MB: en datos móviles tarda, pero ya no rompe el layout). No hizo falta recompilar Tailwind
+    (no se tocaron clases utilitarias).
+    - **Segunda publicación:** se creó el repo `Mareks2004/streets2` y se subió el mismo
+      contenido (remoto extra `streets2`, rama `main`, carpeta `/`), quedando
+      `https://mareks2004.github.io/streets2/`. Como todas las rutas son relativas, no hubo que
+      cambiar nada del código. A partir de aquí, cada cambio se sube a los dos:
+      `git push origin main && git push streets2 main`. (En esta máquina **no** hay `gh`, así que
+      el repo vacío se crea desde la web de GitHub.)
+    - Añadida la gotcha **§8-18** y actualizados §1 (el proyecto **sí** es repo git) y §2
+      (deploy de las dos copias).
 
 ---
 
@@ -1647,3 +1711,6 @@ producto se retiró por decisión de diseño, §11-53).
 10. Al terminar: eliminar archivos/servidores de prueba y dejar el repo con los archivos de §3.
 11. Si un cambio afecta a las animaciones, indicar al usuario que **verifique visualmente**
     en su navegador (el headless no es fiable para anime.js).
+12. **Git:** el proyecto **sí** es un repositorio (rama `main`). Al terminar un cambio, commit en
+    español y `git push origin main`; si existe el remoto `streets2`, subir también
+    (`git push streets2 main`) para que las dos copias publicadas queden iguales (§2, §11-60).

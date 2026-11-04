@@ -699,6 +699,7 @@ body.no-scroll { overflow: hidden; }
 
 .lookbook__item {
     position: relative;
+    min-width: 0; /* permite que la celda del grid lo encoja (en móvil el bloque no desborda) */
     height: 260px;
     border-radius: var(--radius);
     overflow: hidden;
@@ -724,9 +725,13 @@ body.no-scroll { overflow: hidden; }
    (object-fit: cover, sin deformarse) y el zoom al hover ocurre DENTRO del bloque
    (overflow: hidden de .lookbook__item lo contiene, la imagen no se sale). En móvil usa
    la altura fija de .lookbook__item (260 px); en tablet/desktop conserva su proporción
-   apaisada con aspect-ratio para marcar la altura de la fila. */
+   apaisada con aspect-ratio para marcar la altura de la fila.
+   OJO: en móvil, altura fija + aspect-ratio harían que el ancho se calculase solo
+   (~601 px) y el bloque desbordaría la columna; por eso lleva `width: 100%` (manda la
+   altura de 260 px) y el `aspect-ratio` solo actúa cuando la altura es auto (≥768 px). */
 .lookbook__item--foto {
     display: block;
+    width: 100%; /* en móvil llena la columna; el aspect-ratio solo aplica desde 768 px */
     background: #050505; /* respaldo mientras carga la foto */
     aspect-ratio: 1024 / 443; /* proporción apaisada: en tablet/desktop marca la altura de la fila */
 }
