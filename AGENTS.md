@@ -44,22 +44,27 @@
 **Ruta del proyecto:**
 
 ```
-/home/mareks/Documentos/4° SEMESTRE/Programación/mi-proyecto/
+/home/mareks/Documentos/4° SEMESTRE/Programación/streets/
 ```
 
-- El punto de entrada es **`src/index.html`** (¡está dentro de `src/`, no en la raíz!). Es la
-  **única página real**: Inicio, Destacados, Colección, Nueva Colección y Nosotros viven una
-  debajo de otra en esa misma página, con scroll continuo.
-- **Debe servirse por HTTP** (p. ej. VS Code Live Server). Con `file://` **fallan**
-  los módulos ES (`<script type="module">`) por la política CORS/origen.
-- ⚠️ **Si al abrir la carpeta del proyecto aparece un listado de archivos** (`src/` y
-  `AGENTS.md`), es que se abrió la **raíz** y no el archivo de entrada: hay que abrir
-  **`src/index.html`** con Live Server (o hacer "Go Live" con la carpeta `src/` seleccionada).
+- El punto de entrada es **`index.html`**, en la **raíz del proyecto**. Es la **única página
+  real**: Inicio, Destacados, Colección, Nueva Colección y Nosotros viven una debajo de otra en
+  esa misma página, con scroll continuo.
+- **Estructura plana (desde §11-59):** los HTML y la carpeta `assets/` cuelgan de la **raíz**.
+  Ya **no** existe `src/`. Todas las rutas del sitio son **relativas** (`assets/css/style.css`,
+  `assets/image/...`, `assets/js/...`), para que funcione igual en local que en un subdirectorio
+  (GitHub Pages: `https://<usuario>.github.io/streets/`). ⛔ **No** usar rutas absolutas tipo
+  `/src/assets/...` ni `/assets/...`: rompen el deploy en Pages.
+- **Debe servirse por HTTP** (p. ej. VS Code Live Server, o `python3 -m http.server` desde la
+  raíz). Con `file://` **fallan** los módulos ES (`<script type="module">`) por la política
+  CORS/origen.
 - **Sí hay `package.json` y npm, pero SOLO para el build del CSS de Tailwind.** El sitio
   publicado es 100 % estático: `tailwind.css` se genera y se commitea, así que el deploy no
   necesita Node. Para regenerarlo: `npm install` (una vez) y `npm run css:build` (o
   `npm run css:watch` mientras se edita). Si no se toca Tailwind, se sirve igual que antes.
-- La página raíz que se abre es `src/index.html` (no hay redirección desde la raíz).
+- **Deploy en GitHub Pages:** repo `github.com/Mareks2004/streets`, publicación desde la rama
+  `main` y carpeta **`/` (root)**. No hay paso de build en Pages: se sube `tailwind.css` ya
+  compilado. `node_modules/` está ignorado por `.gitignore`.
 - **Páginas sueltas de respaldo:** `destacados.html`, `coleccion.html`, `nueva-coleccion.html` y
   `nosotros.html` son copias que muestran **una sola sección cada una** (con su propio header,
   footer y drawer), para cumplir la rúbrica de "varios archivos .html". La experiencia principal
@@ -70,113 +75,112 @@
 ## 3. Estructura de archivos
 
 ```
-mi-proyecto/
+streets/
 ├── package.json                      # Solo dev: Tailwind CLI (npm run css:build / css:watch)
 ├── .gitignore                        # ignora node_modules/, .directory, .DS_Store
-└── src/
-    ├── index.html                       # Única página real (Inicio → Destacados → Colección → Nueva Colección → Nosotros)
-    ├── destacados.html                  # Respaldo: solo la sección Destacados
-    ├── coleccion.html                   # Respaldo: solo la sección Colección
-    ├── nueva-coleccion.html             # Respaldo: solo la sección Nueva Colección (+ modal)
-    ├── nosotros.html                    # Respaldo: solo la sección Nosotros
-    └── assets/
-        ├── css/
-        │   ├── tailwind-entrada.css   # ENTRADA de Tailwind v4 (@theme + @source; NO se enlaza)
-        │   ├── tailwind.css           # GENERADO por Tailwind (se enlaza ANTES de style.css)
-        │   └── style.css              # Estilos propios (componentes, animaciones, tokens)
-        ├── image/
-        │   ├── STREETS.jpg              # Foto (4683x3122, 7,5 MB) → fondo del HERO (se usa ORIGINAL)
-        │   ├── placeholder-producto.svg  # Placeholder SVG (ACTUALMENTE SIN USAR)
-        │   ├── otoño-invierno/          # Foto de la campaña del Lookbook (JPEG, sin recomprimir)
-        │   │   └── trebol-barroco.jpg   # Catálogo (1024x443)
-        │   ├── nuestra_historia/        # Foto del bloque Accesorios del Lookbook (PNG, sin recomprimir)
-        │   │   └── 1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png   # Accesorios (598x798, vertical)
-        │   ├── historia/                # Foto de la sección "Nuestra Historia" (PNG, sin recomprimir)
-        │   │   └── historia.png         # Nuestra Historia (598x798, vertical)
-        │   ├── accesorios/              # Fotos de los accesorios del Lookbook (JPG/PNG, sin recomprimir)
-        │   │   ├── billetera1.jpg       # Billetera · foto 1 (683x1024)
-        │   │   ├── billetera2.jpg       # Billetera · foto 2 (683x1024)
-        │   │   ├── bolso1.jpg           # Bolso · foto 1 (683x1024)
-        │   │   ├── bolso2.jpg           # Bolso · foto 2 (683x1024)
-        │   │   └── cinturon.png         # Cinturón (600x900, PNG real)
-        │   ├── redes_sociales/          # Logos de redes del footer (PNG, sin recomprimir)
-        │   │   ├── instagram.png        # Instagram (512x512)
-        │   │   ├── whatsapp.png         # WhatsApp (512x512)
-        │   │   └── facebook.png         # Facebook (512x512)
-        │   ├── productos/               # Fotos reales de producto (JPEG, sin recomprimir)
-        │       ├── TREINO_-_REVELACION_CONTINUA11443.jpg   # Producto 1 · foto 1 (683x1024)
-        │       ├── TREINO_-_REVELACION_CONTINUA11451.jpg   # Producto 1 · foto 2 (683x1024)
-        │       ├── SEPTIEMBRE09TREINO9879.jpg              # Producto 3 · foto 1 (683x1024)
-        │       ├── SEPTIEMBRE09TREINO9886.jpg              # Producto 3 · foto 2 (683x1024)
-        │       ├── SEPTIEMBRE09TREINO9340.jpg              # Producto 2 · foto 1 (683x1024)
-        │       ├── SEPTIEMBRE09TREINO9346.jpg              # Producto 2 · foto 2 (683x1024)
-        │       ├── pomps-002B.jpg                          # Producto 4 · foto 1 (683x1024)
-        │       ├── pomps-int-polera-002.jpg                # Producto 4 · foto 2 (683x1024)
-        │       ├── SEPTIEMBRE09TREINO10050.jpg             # Producto 5 · foto 1 (683x1024)
-        │       └── SEPTIEMBRE09TREINO10065.jpg             # Producto 5 · foto 2 (683x1024)
-        │   ├── catalogo_completo/       # Fotos del catálogo (JPG/PNG, sin recomprimir)
-        │       ├── polera_rosa_frontal.jpg    # Polera rosada · foto 1 (1000x1500)
-        │       ├── polera_rosa.jpg            # Polera rosada · foto 2 (1000x1500)
-        │       ├── polera_azul1.jpg           # Polera azul · foto 1 (1000x1500)
-        │       ├── polera_azul2.png           # Polera azul · foto 2 (1000x1500, PNG real)
-        │       ├── hoodie_negro1.jpg          # Hoodie negro · foto 1 (683x1024)
-        │       ├── hoodie_negro2.jpg          # Hoodie negro · foto 2 (683x1024)
-        │       ├── hoodie_negro3_Frontal.jpg  # Hoodie negro · foto 3 (683x1024) [portada]
-        │       ├── perfect_hoodie_negro_frontal.jpg  # Perfect hoodie negro · frontal (683x1024) [portada]
-        │       ├── perfect_hoodie_negro_1.jpg  # Perfect hoodie negro · vista 1 (683x1024)
-        │       ├── perfect_hoodie_negro_3.jpg  # Perfect hoodie negro · vista 3 (683x1024)
-        │       ├── hoodie_verde1.jpg          # = productos/SEPTIEMBRE09TREINO10065.jpg (duplicado, sin uso)
-        │       ├── hoodie_verde2.jpg          # = productos/SEPTIEMBRE09TREINO10050.jpg (duplicado, sin uso)
-        │       ├── hoodie_verde3.jpg          # Perfect Hoodie · vista 2 (683x1024)
-        │       ├── hoodie_verde4.jpg          # Perfect Hoodie · vista 3 (683x1024)
-        │       ├── conjunto_mezclilla_azul1.jpg  # Conjunto mezclilla · foto 1 (683x1024)
-        │       ├── conjunto_mezclilla_azul2.jpg  # Conjunto mezclilla · foto 2 (683x1024)
-        │       ├── conjunto_mezclilla_azul3.jpg  # Conjunto mezclilla · foto 3 (683x1024) [portada]
-        │       ├── conjunto_mezclilla_azul4.png  # Conjunto mezclilla · foto 4 (683x1024, PNG real)
-        │       ├── conjunto_mezclilla_azul5.jpg  # Conjunto mezclilla · foto 5 (683x1024)
-        │       ├── pantalon_mezclilla_azul1.jpg  # Pantalón mezclilla · foto 1 (683x1024)
-        │       ├── pantalon_mezclilla_azul2.jpg  # Pantalón mezclilla · foto 2 (683x1024)
-        │       ├── pantalon_mezclilla_azul3.jpg  # Pantalón mezclilla · foto 3 (683x1024) [portada]
-        │       ├── pantalon_mezclilla_azul4.jpg  # Pantalón mezclilla · foto 4 (683x1024)
-        │       ├── pantalon_mezclilla_azul5.jpg  # Pantalón mezclilla · foto 5 (683x1024)
-        │       ├── polera_con_diseño_azul1.jpg   # Polera con diseño · foto 1 (761x1024)
-        │       ├── polera_con_diseño_azul2.jpg   # Polera con diseño · foto 2 (753x1020) [portada]
-        │       ├── polera_con_diseño_azul3.jpg   # Polera con diseño · foto 3 (683x1024)
-        │       └── polera_con_diseño_azul4.jpg   # Polera con diseño · foto 4 (683x1024)
-        │   └── carrusel/                # Conjuntos de la marquesina "Nueva Colección" (JPG/PNG, sin recomprimir)
-        │       ├── conjunto_mezclilla.png       # Conjunto Mezclilla · portada (900x1033, PNG)
-        │       ├── chaqueta_mezclilla_carr.png  # Conjunto Mezclilla · chaqueta (600x900, PNG)
-        │       ├── pantalon_mezclilla_carr.jpg  # Conjunto Mezclilla · pantalón (600x900, JPEG)
-        │       ├── conjunto_reflex_cafe.png     # Conjunto Reflex Café · portada (900x1033, PNG)
-        │       ├── poleron_reflex_cafe.jpg      # Conjunto Reflex Café · polerón (600x900, JPEG)
-        │       ├── pantalon_reflex-cafe.jpg     # Conjunto Reflex Café · pantalón (600x900, JPEG)
-        │       ├── conjunto_reflex_rosado.png   # Conjunto Reflex Rosado · portada (900x1033, PNG)
-        │       ├── poleron-reflex-rosado.jpg    # Conjunto Reflex Rosado · polerón (600x900, JPEG)
-        │       ├── pantalon-rosado-reflex.jpg   # Conjunto Reflex Rosado · pantalón (600x900, JPEG)
-        │       ├── conjunto_reflex_verde.png    # Conjunto Reflex Verde · portada (900x1033, PNG)
-        │       ├── poleron_reflex_verde.jpg     # Conjunto Reflex Verde · polerón (600x900, JPEG)
-        │       ├── pantalon_reflex_verde.jpg    # Conjunto Reflex Verde · pantalón (600x900, JPEG)
-        │       ├── mujer_conjunto_blanco.png    # Conjunto Mujer Blanco · portada (539x1033, PNG)
-        │       ├── poleron_mujer_blanco.jpg     # Conjunto Mujer Blanco · polerón (600x900, JPEG)
-        │       ├── pantalon_mujer_blanco.jpg    # Conjunto Mujer Blanco · pantalón (600x900, JPEG)
-        │       ├── mujer_conjunto_negro.png     # Conjunto Mujer Negro · portada (900x1033, PNG)
-        │       ├── chaqueta_mujer_negro.png     # Conjunto Mujer Negro · chaqueta (600x900, PNG)
-        │       └── pantalon_mujer_negro.png     # Conjunto Mujer Negro · pantalón (600x900, PNG)
-        └── js/
-            ├── main.js                  # Interacciones base (menú, header, link activo)
-            ├── cards-anim.js            # Animación de entrada de los productos (módulo ES)
-            ├── carrito.js               # Carrito: estado, persistencia y drawer (módulo ES)
-            ├── pago.js                   # Formulario de tarjeta + validación y confirmación (módulo ES)
-            ├── carrusel.js              # Carrusel de fotos de producto (módulo ES)
-            ├── destacados.js            # Carrusel horizontal centrado de Destacados (módulo ES)
-            ├── scroll.js                # Scroll suave con inercia (Lenis) (módulo ES)
-            ├── catalogo.js              # Catálogo desplegable del Lookbook (módulo ES)
-            ├── marquesina.js            # Marquesina infinita "Nueva Colección" (módulo ES)
-            ├── modal-conjunto.js        # Modal flotante de producto/conjunto (módulo ES)
-            ├── tallas.js                # Selector de tallas (superior XS–XL / inferior 28–38) (módulo ES)
-            └── vendor/
-                ├── anime.esm.min.js     # anime.js v4.5.0 (bundle ESM minificado, ~119 KB)
-                └── lenis.mjs            # Lenis v1.3.27 (scroll suave, bundle ESM, ~33 KB)
+├── index.html                       # Única página real (Inicio → Destacados → Colección → Nueva Colección → Nosotros)
+├── destacados.html                  # Respaldo: solo la sección Destacados
+├── coleccion.html                   # Respaldo: solo la sección Colección
+├── nueva-coleccion.html             # Respaldo: solo la sección Nueva Colección (+ modal)
+├── nosotros.html                    # Respaldo: solo la sección Nosotros
+└── assets/
+    ├── css/
+    │   ├── tailwind-entrada.css   # ENTRADA de Tailwind v4 (@theme + @source; NO se enlaza)
+    │   ├── tailwind.css           # GENERADO por Tailwind (se enlaza ANTES de style.css)
+    │   └── style.css              # Estilos propios (componentes, animaciones, tokens)
+    ├── image/
+    │   ├── STREETS.jpg              # Foto (4683x3122, 7,5 MB) → fondo del HERO (se usa ORIGINAL)
+    │   ├── placeholder-producto.svg  # Placeholder SVG (ACTUALMENTE SIN USAR)
+    │   ├── otoño-invierno/          # Foto de la campaña del Lookbook (JPEG, sin recomprimir)
+    │   │   └── trebol-barroco.jpg   # Catálogo (1024x443)
+    │   ├── nuestra_historia/        # Foto del bloque Accesorios del Lookbook (PNG, sin recomprimir)
+    │   │   └── 1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png   # Accesorios (598x798, vertical)
+    │   ├── historia/                # Foto de la sección "Nuestra Historia" (PNG, sin recomprimir)
+    │   │   └── historia.png         # Nuestra Historia (598x798, vertical)
+    │   ├── accesorios/              # Fotos de los accesorios del Lookbook (JPG/PNG, sin recomprimir)
+    │   │   ├── billetera1.jpg       # Billetera · foto 1 (683x1024)
+    │   │   ├── billetera2.jpg       # Billetera · foto 2 (683x1024)
+    │   │   ├── bolso1.jpg           # Bolso · foto 1 (683x1024)
+    │   │   ├── bolso2.jpg           # Bolso · foto 2 (683x1024)
+    │   │   └── cinturon.png         # Cinturón (600x900, PNG real)
+    │   ├── redes_sociales/          # Logos de redes del footer (PNG, sin recomprimir)
+    │   │   ├── instagram.png        # Instagram (512x512)
+    │   │   ├── whatsapp.png         # WhatsApp (512x512)
+    │   │   └── facebook.png         # Facebook (512x512)
+    │   ├── productos/               # Fotos reales de producto (JPEG, sin recomprimir)
+    │       ├── TREINO_-_REVELACION_CONTINUA11443.jpg   # Producto 1 · foto 1 (683x1024)
+    │       ├── TREINO_-_REVELACION_CONTINUA11451.jpg   # Producto 1 · foto 2 (683x1024)
+    │       ├── SEPTIEMBRE09TREINO9879.jpg              # Producto 3 · foto 1 (683x1024)
+    │       ├── SEPTIEMBRE09TREINO9886.jpg              # Producto 3 · foto 2 (683x1024)
+    │       ├── SEPTIEMBRE09TREINO9340.jpg              # Producto 2 · foto 1 (683x1024)
+    │       ├── SEPTIEMBRE09TREINO9346.jpg              # Producto 2 · foto 2 (683x1024)
+    │       ├── pomps-002B.jpg                          # Producto 4 · foto 1 (683x1024)
+    │       ├── pomps-int-polera-002.jpg                # Producto 4 · foto 2 (683x1024)
+    │       ├── SEPTIEMBRE09TREINO10050.jpg             # Producto 5 · foto 1 (683x1024)
+    │       └── SEPTIEMBRE09TREINO10065.jpg             # Producto 5 · foto 2 (683x1024)
+    │   ├── catalogo_completo/       # Fotos del catálogo (JPG/PNG, sin recomprimir)
+    │       ├── polera_rosa_frontal.jpg    # Polera rosada · foto 1 (1000x1500)
+    │       ├── polera_rosa.jpg            # Polera rosada · foto 2 (1000x1500)
+    │       ├── polera_azul1.jpg           # Polera azul · foto 1 (1000x1500)
+    │       ├── polera_azul2.png           # Polera azul · foto 2 (1000x1500, PNG real)
+    │       ├── hoodie_negro1.jpg          # Hoodie negro · foto 1 (683x1024)
+    │       ├── hoodie_negro2.jpg          # Hoodie negro · foto 2 (683x1024)
+    │       ├── hoodie_negro3_Frontal.jpg  # Hoodie negro · foto 3 (683x1024) [portada]
+    │       ├── perfect_hoodie_negro_frontal.jpg  # Perfect hoodie negro · frontal (683x1024) [portada]
+    │       ├── perfect_hoodie_negro_1.jpg  # Perfect hoodie negro · vista 1 (683x1024)
+    │       ├── perfect_hoodie_negro_3.jpg  # Perfect hoodie negro · vista 3 (683x1024)
+    │       ├── hoodie_verde1.jpg          # = productos/SEPTIEMBRE09TREINO10065.jpg (duplicado, sin uso)
+    │       ├── hoodie_verde2.jpg          # = productos/SEPTIEMBRE09TREINO10050.jpg (duplicado, sin uso)
+    │       ├── hoodie_verde3.jpg          # Perfect Hoodie · vista 2 (683x1024)
+    │       ├── hoodie_verde4.jpg          # Perfect Hoodie · vista 3 (683x1024)
+    │       ├── conjunto_mezclilla_azul1.jpg  # Conjunto mezclilla · foto 1 (683x1024)
+    │       ├── conjunto_mezclilla_azul2.jpg  # Conjunto mezclilla · foto 2 (683x1024)
+    │       ├── conjunto_mezclilla_azul3.jpg  # Conjunto mezclilla · foto 3 (683x1024) [portada]
+    │       ├── conjunto_mezclilla_azul4.png  # Conjunto mezclilla · foto 4 (683x1024, PNG real)
+    │       ├── conjunto_mezclilla_azul5.jpg  # Conjunto mezclilla · foto 5 (683x1024)
+    │       ├── pantalon_mezclilla_azul1.jpg  # Pantalón mezclilla · foto 1 (683x1024)
+    │       ├── pantalon_mezclilla_azul2.jpg  # Pantalón mezclilla · foto 2 (683x1024)
+    │       ├── pantalon_mezclilla_azul3.jpg  # Pantalón mezclilla · foto 3 (683x1024) [portada]
+    │       ├── pantalon_mezclilla_azul4.jpg  # Pantalón mezclilla · foto 4 (683x1024)
+    │       ├── pantalon_mezclilla_azul5.jpg  # Pantalón mezclilla · foto 5 (683x1024)
+    │       ├── polera_con_diseño_azul1.jpg   # Polera con diseño · foto 1 (761x1024)
+    │       ├── polera_con_diseño_azul2.jpg   # Polera con diseño · foto 2 (753x1020) [portada]
+    │       ├── polera_con_diseño_azul3.jpg   # Polera con diseño · foto 3 (683x1024)
+    │       └── polera_con_diseño_azul4.jpg   # Polera con diseño · foto 4 (683x1024)
+    │   └── carrusel/                # Conjuntos de la marquesina "Nueva Colección" (JPG/PNG, sin recomprimir)
+    │       ├── conjunto_mezclilla.png       # Conjunto Mezclilla · portada (900x1033, PNG)
+    │       ├── chaqueta_mezclilla_carr.png  # Conjunto Mezclilla · chaqueta (600x900, PNG)
+    │       ├── pantalon_mezclilla_carr.jpg  # Conjunto Mezclilla · pantalón (600x900, JPEG)
+    │       ├── conjunto_reflex_cafe.png     # Conjunto Reflex Café · portada (900x1033, PNG)
+    │       ├── poleron_reflex_cafe.jpg      # Conjunto Reflex Café · polerón (600x900, JPEG)
+    │       ├── pantalon_reflex-cafe.jpg     # Conjunto Reflex Café · pantalón (600x900, JPEG)
+    │       ├── conjunto_reflex_rosado.png   # Conjunto Reflex Rosado · portada (900x1033, PNG)
+    │       ├── poleron-reflex-rosado.jpg    # Conjunto Reflex Rosado · polerón (600x900, JPEG)
+    │       ├── pantalon-rosado-reflex.jpg   # Conjunto Reflex Rosado · pantalón (600x900, JPEG)
+    │       ├── conjunto_reflex_verde.png    # Conjunto Reflex Verde · portada (900x1033, PNG)
+    │       ├── poleron_reflex_verde.jpg     # Conjunto Reflex Verde · polerón (600x900, JPEG)
+    │       ├── pantalon_reflex_verde.jpg    # Conjunto Reflex Verde · pantalón (600x900, JPEG)
+    │       ├── mujer_conjunto_blanco.png    # Conjunto Mujer Blanco · portada (539x1033, PNG)
+    │       ├── poleron_mujer_blanco.jpg     # Conjunto Mujer Blanco · polerón (600x900, JPEG)
+    │       ├── pantalon_mujer_blanco.jpg    # Conjunto Mujer Blanco · pantalón (600x900, JPEG)
+    │       ├── mujer_conjunto_negro.png     # Conjunto Mujer Negro · portada (900x1033, PNG)
+    │       ├── chaqueta_mujer_negro.png     # Conjunto Mujer Negro · chaqueta (600x900, PNG)
+    │       └── pantalon_mujer_negro.png     # Conjunto Mujer Negro · pantalón (600x900, PNG)
+    └── js/
+        ├── main.js                  # Interacciones base (menú, header, link activo)
+        ├── cards-anim.js            # Animación de entrada de los productos (módulo ES)
+        ├── carrito.js               # Carrito: estado, persistencia y drawer (módulo ES)
+        ├── pago.js                   # Formulario de tarjeta + validación y confirmación (módulo ES)
+        ├── carrusel.js              # Carrusel de fotos de producto (módulo ES)
+        ├── destacados.js            # Carrusel horizontal centrado de Destacados (módulo ES)
+        ├── scroll.js                # Scroll suave con inercia (Lenis) (módulo ES)
+        ├── catalogo.js              # Catálogo desplegable del Lookbook (módulo ES)
+        ├── marquesina.js            # Marquesina infinita "Nueva Colección" (módulo ES)
+        ├── modal-conjunto.js        # Modal flotante de producto/conjunto (módulo ES)
+        ├── tallas.js                # Selector de tallas (superior XS–XL / inferior 28–38) (módulo ES)
+        └── vendor/
+            ├── anime.esm.min.js     # anime.js v4.5.0 (bundle ESM minificado, ~119 KB)
+            └── lenis.mjs            # Lenis v1.3.27 (scroll suave, bundle ESM, ~33 KB)
 ```
 
 **Notas de estructura:**
@@ -228,10 +232,10 @@ mi-proyecto/
 | Elemento | Detalle |
 |---|---|
 | HTML/CSS/JS | Vanilla (sin frameworks ni bundler). **Tailwind CSS v4.3.4** solo para las utilidades de layout; el resto del estilo es CSS propio en `style.css`. |
-| Animaciones | **anime.js v4.5.0** (bundle ESM minificado), **vendida local** en `src/assets/js/vendor/anime.esm.min.js`. |
+| Animaciones | **anime.js v4.5.0** (bundle ESM minificado), **vendida local** en `assets/js/vendor/anime.esm.min.js`. |
 | Import de anime | Siempre **relativo local**: `import { ... } from './vendor/anime.esm.min.js';` — **NO** usar `'animejs'` (eso es el paquete npm, no existe aquí). |
-| Scroll suave | **Lenis v1.3.27** (bundle ESM), **vendido local** en `src/assets/js/vendor/lenis.mjs`. Se importa en `scroll.js` como `import Lenis from './vendor/lenis.mjs';`. |
-| Tailwind CSS | **v4.3.4** (última). Configuración **CSS-first** en `src/assets/css/tailwind-entrada.css` (`@theme` con los tokens + `@source`). Build con `npx @tailwindcss/cli` → `tailwind.css` (minificado, commiteado). **Preflight desactivado** (solo `theme.css` + `utilities.css`) para no chocar con `style.css`. |
+| Scroll suave | **Lenis v1.3.27** (bundle ESM), **vendido local** en `assets/js/vendor/lenis.mjs`. Se importa en `scroll.js` como `import Lenis from './vendor/lenis.mjs';`. |
+| Tailwind CSS | **v4.3.4** (última). Configuración **CSS-first** en `assets/css/tailwind-entrada.css` (`@theme` con los tokens + `@source`). Build con `npx @tailwindcss/cli` → `tailwind.css` (minificado, commiteado). **Preflight desactivado** (solo `theme.css` + `utilities.css`) para no chocar con `style.css`. |
 | Tipografías | Google Fonts (requiere internet): **Anton**, **Bahiana**, **Inter** (300–700) y **VT323**. Se cargan con un único `<link>` + dos `preconnect` en el `<head>`. |
 
 > **Cómo está montado Tailwind (v4, sin `tailwind.config.js`):** en v4 la configuración
@@ -1023,13 +1027,21 @@ producto se retiró por decisión de diseño, §11-53).
 
 ## 10. Cómo verificar cambios
 
-- **Sin Node.js** en el entorno. Verificación hecha con **Firefox headless** + **Python 3** (PIL).
-- **Comprobación rápida de errores:** servir `src/` por HTTP y abrir `index.html` en
-  Firefox headless, luego buscar `SyntaxError` / `JavaScript error` en la salida.
+- **Sí hay Node.js/npm**, pero solo se usa para compilar Tailwind (`npm run css:build`). La
+  verificación se hace con **Firefox headless** + **Python 3** (PIL).
+- **Comprobación rápida de errores:** servir la **raíz del proyecto** por HTTP y abrir
+  `index.html` en Firefox headless, luego buscar `SyntaxError` / `JavaScript error` en la salida.
   ```bash
-  # en la carpeta src/
+  # en la raíz del proyecto (donde está index.html)
   python3 -m http.server 8777
-  firefox --headless --screenshot /tmp/x.png "http://localhost:8777/index.html" 2>&1 | grep -iE "syntaxerror|error"
+  firefox --headless --profile $(mktemp -d) --screenshot /tmp/x.png \
+    "http://localhost:8777/index.html" 2>&1 | grep -iE "syntaxerror|error"
+  ```
+- **Comprobar rutas rotas:** revisar que todas las referencias locales devuelvan 200. Tras el
+  cambio a estructura plana se validaron 214 referencias (HTML + arrays de JS) → 0 errores.
+  ```bash
+  # extrae src/href/data-img de los HTML y las fotos de los arrays de JS y prueba cada URL
+  curl -s -o /dev/null -w "%{http_code} tailwind\n" http://127.0.0.1:8777/assets/css/tailwind.css
   ```
 - **⚠️ Limitación conocida:** el motor de **anime.js se cuelga a veces en Firefox headless**
   (`Script terminated by timeout` en `computeDeltaTime`) y la animación no avanza. Eso **no**
@@ -1068,7 +1080,7 @@ producto se retiró por decisión de diseño, §11-53).
 11. **Creado este `AGENTS.md`** con todo el historial y las lecciones aprendidas.
 12. **Delimitado el alcance de los dos `AGENTS.md`**: se anotó que el global
     (`/home/mareks/AGENTS.md`) describe la copia de la raíz del home y este describe
-    `mi-proyecto` (§1.1), para que no se confundan.
+    `streets` (§1.1), para que no se confundan.
 13. **Pase de pulido** (revisión de estado): corrección del `AGENTS.md` desactualizado
     (§7.2: el título anima con `duration: 1000` y `stagger(90)`, no 800/70) + mejoras reales:
     - `main.js`: nuevo helper **`setMenu(abierto)`** que sincroniza clases + `aria-expanded` +
@@ -1590,16 +1602,41 @@ producto se retiró por decisión de diseño, §11-53).
     valores de flex/grid/gap/padding/margin coinciden con los que daba el CSS original (p. ej.
     `.section` `padding-block: 90px`, `.footer__inner` `grid-template-columns: 2fr 1fr 1fr`,
     `.catalogo__grid` 2 columnas en móvil / 4 en desktop); sin errores JS en las 5 páginas.
+59. **Estructura aplanada para GitHub Pages (assets en la raíz + rutas relativas).** Al publicar en
+    Pages solo se veía el HTML "en blanco" (sin estilos ni imágenes) por dos causas: (a) los 5
+    HTML enlazaban el CSS con ruta **absoluta** (`/src/assets/css/...`), que en Pages apunta a la
+    raíz del dominio y no al subdirectorio `/streets/`; y (b) los HTML/JS referenciaban
+    `assets/...` mientras los archivos seguían dentro de `src/assets/`. Cambios:
+    - Se movieron los HTML a la raíz (hecho por el usuario) y se completó el movimiento con
+      `git mv src/assets assets`; se eliminó la carpeta `src/` vacía. Ahora `index.html`, los 4
+      HTML de respaldo, `assets/`, `package.json` y `AGENTS.md` viven en la raíz.
+    - Los 5 HTML: `<link href="/src/assets/css/...">` → `href="assets/css/..."` (rutas
+      **relativas**, válidas en local y en el subdirectorio de Pages). Las referencias a
+      `assets/image/...`, `assets/js/...` y los arrays de `catalogo.js`/`marquesina.js` ya
+      estaban bien escritas y **no** se tocaron.
+    - `assets/css/tailwind-entrada.css`: `@source "../../assets/js/**/*.js"` →
+      `@source "../js/**/*.js"`; `@source "../../*.html"` ahora resuelve a los HTML de la raíz.
+    - `package.json`: scripts `css:build` / `css:watch` a `./assets/css/...`; `tailwind.css`
+      regenerado con `npm run css:build` (mismas utilidades de layout).
+    - Se borró `assets/image/accesorios/bolso3.webp` (huérfano, no referenciado y con extensión
+      `.webp` probablemente incorrecta, §8-13).
+    - Verificado por HTTP desde la raíz: **214 referencias locales** (HTML + fotos de los arrays
+      de JS) responden **200**, el log del servidor no registra ningún **404**, y el render en
+      Firefox headless sale con el tema oscuro aplicado (no una página blanca).
+    - **Deploy:** GitHub Pages desde la rama `main`, carpeta `/` (root) →
+      `https://mareks2004.github.io/streets/`. No hay build en Pages (Tailwind se sube compilado).
 
 ---
 
 ## 12. Reglas para agentes (resumen accionable)
 
 1. **Mantener este `AGENTS.md` actualizado en cada cambio** (regla al inicio del documento). Es obligatorio.
-2. Trabajar dentro de `mi-proyecto/src/`; el punto de entrada es `src/index.html` (única página
-   real). Las 4 páginas sueltas (`destacados.html`, `coleccion.html`, `nueva-coleccion.html`,
-   `nosotros.html`) son respaldo para la rúbrica: si cambias el menú/footer/drawer, actualízalas
-   también (§8-17).
+2. Trabajar dentro de la **raíz del proyecto** (`streets/`); el punto de entrada es
+   `index.html` (única página real) y los recursos viven en `assets/`. **No** volver a mover los
+   HTML a una subcarpeta ni usar rutas absolutas (`/assets/...`): en GitHub Pages el sitio se
+   sirve desde `/streets/` y se rompería (§11-59). Las 4 páginas sueltas (`destacados.html`,
+   `coleccion.html`, `nueva-coleccion.html`, `nosotros.html`) son respaldo para la rúbrica: si
+   cambias el menú/footer/drawer, actualízalas también (§8-17).
 3. Probar siempre por **HTTP**, nunca `file://`.
 4. Importar anime.js desde **`./vendor/anime.esm.min.js`**, no desde `'animejs'`.
 5. **No** tocar `vendor/anime.esm.min.js` (es la librería tal cual).

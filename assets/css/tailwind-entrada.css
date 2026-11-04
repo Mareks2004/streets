@@ -11,9 +11,9 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 
 /* Fuentes que Tailwind debe escanear para generar las utilidades.
-   Las rutas son relativas a ESTE archivo (src/assets/css/). */
+   Las rutas son relativas a ESTE archivo (assets/css/). */
 @source "../../*.html";
-@source "../../assets/js/**/*.js";
+@source "../js/**/*.js";
 
 /* Tokens del proyecto (mismos valores que :root en style.css).
    Habilita utilidades tipo: bg-bg, bg-surface, text-texto, font-display, etc. */
