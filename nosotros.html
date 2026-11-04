@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nuestra Historia de STREETS — nacidos en la calle, creados para dejar marca.">
+    <!-- Favicon: SVG inline (letra S bicolor), sin archivos extra -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230a0a0a'/><text x='33' y='46' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='700' fill='%23ffffff' text-anchor='middle'>S</text><rect x='2' y='48' width='60' height='4' fill='%239a9a9a'/></svg>">
+    <title>Nosotros | STREETS</title>
+
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bahiana&family=Inter:wght@300;400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+
+    <!-- Estilos: primero Tailwind (utilidades de layout) y después el CSS propio -->
+    <link rel="stylesheet" href="assets/css/tailwind.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+    <!-- ========== HEADER ========== -->
+    <header class="header" id="header">
+        <div class="container header__inner flex items-center justify-between">
+            <a href="index.html" class="logo">STR<span>EETS</span></a>
+
+            <nav class="nav" id="nav">
+                <ul class="nav__list flex flex-col gap-[26px] lg:flex-row lg:gap-[34px]">
+                    <li><a href="index.html" class="nav__link">Inicio</a></li>
+                    <li><a href="destacados.html" class="nav__link">Destacados</a></li>
+                    <li><a href="coleccion.html" class="nav__link">Colección</a></li>
+                    <li><a href="nueva-coleccion.html" class="nav__link">Nueva Colección</a></li>
+                    <li><a href="nosotros.html" class="nav__link activo" aria-current="page">Nosotros</a></li>
+                </ul>
+            </nav>
+
+            <div class="header__actions flex items-center gap-[18px]">
+                <!-- Icono del carrito: abre el drawer (#drawer) y muestra el contador de unidades -->
+                <button class="header__cart" id="cart-open" aria-label="Abrir carrito" aria-expanded="false" aria-controls="drawer">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                    <span class="cart-badge" id="cart-badge" hidden>0</span>
+                </button>
+                <!-- Botón hamburguesa -->
+                <button class="nav__toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+                    <span class="nav__bar"></span>
+                    <span class="nav__bar"></span>
+                    <span class="nav__bar"></span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main>
+
+        <!-- ========== NOSOTROS ========== -->
+        <section class="section about py-[90px]" id="nosotros">
+            <div class="container about__inner grid grid-cols-1 gap-10 md:grid-cols-2">
+                <div class="about__img">
+                    <img class="about__foto"
+                         src="assets/image/historia/historia.png"
+                         alt="Nuestra Historia de STREETS"
+                         width="598" height="798" decoding="async">
+                </div>
+                <div class="about__text">
+                    <h2 class="section__title">Nuestra Historia</h2>
+                    <p>Nacidos en la calle, creados para dejar marca. No seguimos las tendencias de la industria, diseñamos la ropa que nosotros mismos queremos usar</p>
+                    <a href="index.html#nosotros" class="btn btn--primary">Conócenos más</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ========== FOOTER ========== -->
+    <footer class="footer">
+        <div class="container footer__inner grid grid-cols-1 gap-9 pb-10 md:grid-cols-[2fr_1fr_1fr]">
+            <div class="footer__brand">
+                <a href="index.html" class="logo">STR<span>EETS</span></a>
+                <p>Ropa urbana chilena con identidad y actitud.</p>
+            </div>
+
+            <div class="footer__links">
+                <h4>Enlaces</h4>
+                <ul class="flex flex-col gap-[10px]">
+                    <li><a href="index.html">Inicio</a></li>
+                    <li><a href="destacados.html">Destacados</a></li>
+                    <li><a href="coleccion.html">Colección</a></li>
+                    <li><a href="nueva-coleccion.html">Nueva Colección</a></li>
+                    <li><a href="nosotros.html">Nosotros</a></li>
+                </ul>
+            </div>
+
+            <div class="footer__social">
+                <h4>Síguenos</h4>
+                <div class="footer__icons flex gap-3">
+                    <a href="#" aria-label="Instagram">
+                        <img src="assets/image/redes_sociales/instagram.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+                    </a>
+                    <a href="https://wa.me/56975608197" target="_blank" rel="noopener" aria-label="WhatsApp">
+                        <img src="assets/image/redes_sociales/whatsapp.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+                    </a>
+                    <a href="#" aria-label="Facebook">
+                        <img src="assets/image/redes_sociales/facebook.png" alt="" width="512" height="512" loading="lazy" decoding="async">
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            <p>© 2026 STREETS · Hecho con 💙 en Chile</p>
+        </div>
+    </footer>
+
+    <!-- ========== DRAWER: CARRITO Y PAGO ========== -->
+    <!-- Fondo semitransparente: cerrar el panel al hacer clic fuera -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" inert>
+        <header class="drawer__head">
+            <div>
+                <p class="drawer__eyebrow">STREETS · Checkout</p>
+                <h2 class="drawer__title" id="drawer-title">Tu Carrito</h2>
+            </div>
+            <button class="drawer__close" id="drawer-close" aria-label="Cerrar carrito">✕</button>
+        </header>
+
+        <!-- Pasos: 01 Carrito → 02 Pago → 03 Listo -->
+        <ol class="steps" id="steps">
+            <li class="steps__item is-active" data-paso="1"><span>01</span> Carrito</li>
+            <li class="steps__item" data-paso="2"><span>02</span> Pago</li>
+            <li class="steps__item" data-paso="3"><span>03</span> Listo</li>
+        </ol>
+
+        <!-- ===== PASO 1 — CARRITO ===== -->
+        <section class="drawer__view" id="view-carrito">
+            <ul class="cart-list" id="cart-list"><!-- Lo renderiza carrito.js --></ul>
+
+            <div class="cart-empty" id="cart-empty" hidden>
+                <p class="cart-empty__title">Tu carrito está vacío</p>
+                <p class="cart-empty__text">Agrega algo desde la sección Destacados y vuelve por aquí.</p>
+                <button class="btn btn--ghost btn--small" id="cart-empty-btn">Ver destacados</button>
+            </div>
+        </section>
+
+        <!-- Resumen de totales: va FUERA de la zona con scroll para quedarse fijo abajo -->
+        <footer class="cart-summary" id="cart-summary">
+            <div class="cart-summary__row"><span>Subtotal</span><strong id="sum-subtotal">$0</strong></div>
+            <div class="cart-summary__row cart-summary__row--soft"><span>IVA 19%</span><strong id="sum-iva">$0</strong></div>
+            <div class="cart-summary__row cart-summary__row--total"><span>Total</span><strong id="sum-total">$0</strong></div>
+            <button class="btn btn--primary btn--block" id="go-pay">Ir a pagar</button>
+        </footer>
+
+        <!-- ===== PASO 2 — PAGO ===== -->
+        <section class="drawer__view" id="view-pago" hidden>
+            <!-- Vista previa de la tarjeta: se actualiza mientras escribes -->
+            <div class="pay-card" aria-hidden="true">
+                <div class="pay-card__top">
+                    <span class="pay-card__chip"></span>
+                    <span class="pay-card__brand">STR<span>EETS</span></span>
+                </div>
+                <p class="pay-card__number" id="pv-numero">•••• •••• •••• ••••</p>
+                <div class="pay-card__foot">
+                    <div class="pay-card__block">
+                        <span class="pay-card__label">Titular</span>
+                        <p class="pay-card__value" id="pv-titular">NOMBRE APELLIDO</p>
+                    </div>
+                    <div class="pay-card__block">
+                        <span class="pay-card__label">Vence</span>
+                        <p class="pay-card__value" id="pv-vence">MM/AA</p>
+                    </div>
+                </div>
+            </div>
+
+            <form class="pay-form" id="pay-form" novalidate>
+                <div class="field" id="f-numero">
+                    <label class="field__label" for="pay-numero">Número de tarjeta</label>
+                    <input class="field__input" id="pay-numero" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="0000 0000 0000 0000">
+                    <span class="field__msg" id="e-numero"></span>
+                </div>
+
+                <div class="field" id="f-titular">
+                    <label class="field__label" for="pay-titular">Titular de la tarjeta</label>
+                    <input class="field__input" id="pay-titular" type="text" autocomplete="cc-name" maxlength="40" placeholder="COMO APARECE EN LA TARJETA">
+                    <span class="field__msg" id="e-titular"></span>
+                </div>
+
+                <div class="field-row">
+                    <div class="field" id="f-vence">
+                        <label class="field__label" for="pay-vence">Vencimiento</label>
+                        <input class="field__input" id="pay-vence" type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/AA">
+                        <span class="field__msg" id="e-vence"></span>
+                    </div>
+                    <div class="field" id="f-cvv">
+                        <label class="field__label" for="pay-cvv">CVV</label>
+                        <input class="field__input" id="pay-cvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="***">
+                        <span class="field__msg" id="e-cvv"></span>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Estado: procesando el pago (simulado) -->
+            <div class="pay-loading" id="pay-loading" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <p>Procesando el pago...</p>
+            </div>
+        </section>
+
+        <!-- ===== PASO 3 — CONFIRMACIÓN ===== -->
+        <section class="drawer__view drawer__view--center" id="view-done" hidden>
+            <div class="done">
+                <div class="done__icon" id="done-icon">✓</div>
+                <h3 class="done__title" id="done-title">¡Pedido confirmado!</h3>
+                <p class="done__order"><span>Orden</span><strong id="done-order">STR-2026-0042</strong></p>
+                <p class="done__text">Enviamos el comprobante a tu correo. El despacho se sigue desde la sección Nosotros.</p>
+                <button class="btn btn--primary btn--block" id="done-close">Seguir comprando</button>
+            </div>
+        </section>
+
+        <!-- Acciones del pago: fijas abajo (solo en el paso 2), igual que el resumen -->
+        <footer class="pay-actions" id="pay-actions" hidden>
+            <p class="pay-note">Demo universitaria · no se realiza ningún cobro real.</p>
+            <!-- form="pay-form" permite que el botón esté fuera del <form> y aún así lo envíe -->
+            <button type="submit" form="pay-form" class="btn btn--primary btn--block" id="pay-btn">Pagar</button>
+            <button type="button" class="btn btn--ghost btn--small btn--block" id="back-cart">← Volver al carrito</button>
+        </footer>
+    </aside>
+
+    <script src="assets/js/main.js"></script>
+    <script type="module" src="assets/js/scroll.js"></script>
+    <script type="module" src="assets/js/carrito.js"></script>
+    <script type="module" src="assets/js/pago.js"></script>
+
+    <!-- Botón flotante de WhatsApp (siempre visible abajo a la derecha) -->
+    <a class="whatsapp-float"
+       href="https://wa.me/56975608197?text=Hola%20STREETS%20%F0%9F%91%8B%20Quiero%20hacer%20una%20consulta"
+       target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+        <img src="assets/image/redes_sociales/whatsapp.png" alt="" width="512" height="512">
+    </a>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "streets",
+  "version": "1.0.0",
+  "private": true,
+  "description": "STREETS — landing/tienda de ropa urbana. HTML/CSS/JS estático + Tailwind CSS (solo para el build del CSS).",
+  "scripts": {
+    "css:build": "tailwindcss -i ./src/assets/css/tailwind-entrada.css -o ./src/assets/css/tailwind.css --minify",
+    "css:watch": "tailwindcss -i ./src/assets/css/tailwind-entrada.css -o ./src/assets/css/tailwind.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "4.3.4",
+    "tailwindcss": "4.3.4"
+  }
+}

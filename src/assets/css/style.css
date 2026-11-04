@@ -1,0 +1,1787 @@
+/*
+   STREETS — Dark Moderno
+   Mobile-first
+   */
+
+/* Variables*/
+:root {
+    --bg:        #0a0a0a;
+    --surface:   #141414;
+    --surface-2: #1a1a1a;
+    --text:      #f5f5f5;
+    --text-soft: #9a9a9a;
+    --white:     #ffffff;
+    --border:    #262626;
+    --accent:    #ffffff;
+
+    --font-display: 'Anton', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-pixel: 'VT323', monospace;
+    --font-hero:  'Bahiana', 'VT323', cursive;
+
+    --container: 1200px;
+    --radius: 14px;
+    --transition: .3s ease;
+}
+
+/*                  Reset                   */
+/* El reset va dentro de la capa `base` de Tailwind: así las utilidades de
+   espaciado (py-[90px], mb-[50px], pb-10, …) pueden pisarlo. Si quedara sin
+   capa, `* { margin:0; padding:0 }` ganaría siempre a las utilidades (el CSS
+   sin capa tiene prioridad sobre las capas) y el espaciado migrado se perdería. */
+@layer base {
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-body);
+    background-color: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    overflow-x: hidden;
+}
+
+img { max-width: 100%; display: block; }
+a   { text-decoration: none; color: inherit; }
+ul  { list-style: none; }
+button { font-family: inherit; cursor: pointer; }
+
+.container {
+    width: 100%;
+    max-width: var(--container);
+    margin-inline: auto;
+    padding-inline: 20px;
+}
+
+/*                  Botones                 */
+.btn {
+    display: inline-block;
+    padding: 14px 32px;
+    border-radius: 50px;
+    font-weight: 600;
+    font-size: .95rem;
+    letter-spacing: .5px;
+    transition: var(--transition);
+    border: 1px solid transparent;
+}
+
+.btn--primary {
+    background-color: var(--white);
+    color: #000;
+}
+.btn--primary:hover {
+    background-color: var(--text-soft);
+    transform: translateY(-2px);
+}
+
+.btn--ghost {
+    border-color: var(--border);
+    color: var(--text);
+    background: transparent;
+}
+.btn--ghost:hover {
+    border-color: var(--white);
+    background-color: rgba(255,255,255,.05);
+}
+
+.btn--small {
+    padding: 9px 20px;
+    font-size: .8rem;
+    background-color: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 50px;
+}
+.btn--small:hover {
+    background-color: var(--white);
+    color: #000;
+    border-color: var(--white);
+}
+
+/* 
+                HEADER
+    */
+.header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    z-index: 1000;
+    padding-block: 18px;
+    transition: var(--transition);
+    background-color: transparent;
+    /* Arriba el header es TRANSPARENTE a propósito: deja ver el fondo del hero
+       (que ya usa la foto STREETS.jpg con su propio velo oscuro). Así no se
+       repite la imagen en una "banda" con otro recorte ni se nota la costura.
+       Al hacer scroll entra `.header.scrolled` con fondo oscuro + blur. */
+}
+
+/* Estado al hacer scroll (lo activa JS) */
+.header.scrolled {
+    background-color: rgba(10,10,10,.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding-block: 12px;
+}
+
+/* .header__inner: el layout (flex / centrado / space-between) ahora son
+   utilidades de Tailwind en el HTML (`flex items-center justify-between`). */
+
+.logo {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--white);
+}
+.logo span { color: var(--text-soft); }
+
+/* .header__actions: el layout (flex / gap) ahora son utilidades de Tailwind
+   en el HTML (`flex items-center gap-[18px]`). */
+
+/* Icono del carrito (es un <button>: hay que resetearle estilos por defecto) */
+.header__cart {
+    position: relative; /* ancla para el contador .cart-badge */
+    display: flex;
+    background: none;
+    border: none;
+    padding: 0;
+    color: var(--text);
+    transition: var(--transition);
+}
+.header__cart:hover { color: var(--white); }
+
+/* Contador de unidades del carrito */
+.cart-badge {
+    position: absolute;
+    top: -8px;
+    right: -10px;
+    min-width: 18px;
+    height: 18px;
+    padding-inline: 5px;
+    border-radius: 50px;
+    background-color: var(--white);
+    border: 2px solid var(--bg);
+    color: #000;
+    font-size: .63rem;
+    font-weight: 700;
+    line-height: 14px;
+    text-align: center;
+}
+.cart-badge[hidden] { display: none; }
+
+/*  Menú hamburguesa (oculto en desktop) --- */
+.nav__toggle {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    padding: 4px;
+}
+.nav__bar {
+    width: 24px;
+    height: 2px;
+    background-color: var(--text);
+    transition: var(--transition);
+}
+/* Animación a X cuando está abierto */
+.nav__toggle.active .nav__bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.nav__toggle.active .nav__bar:nth-child(2) { opacity: 0; }
+.nav__toggle.active .nav__bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --- Panel de navegación (menú móvil) --- */
+.nav {
+    position: fixed;
+    top: 0;
+    right: -100%;
+    width: 75%;
+    max-width: 320px;
+    height: 100vh; /* fallback para navegadores sin dvh */
+    height: 100dvh; /* se ajusta a la altura real del viewport en móviles */
+    background-color: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 100px 32px 32px;
+    transition: var(--transition);
+}
+.nav.active { right: 0; }
+
+/* Bloquea el scroll de la página mientras el menú móvil está abierto (lo activa JS) */
+body.no-scroll { overflow: hidden; }
+
+/* .nav__list: el layout (flex / columna→fila / gap) ahora son utilidades de
+   Tailwind en el HTML (`flex flex-col gap-[26px] lg:flex-row lg:gap-[34px]`). */
+.nav__link {
+    font-size: 1.15rem;
+    font-weight: 500;
+    color: var(--text-soft);
+    transition: var(--transition);
+    position: relative;
+}
+.nav__link:hover,
+.nav__link.activo { color: var(--white); padding-left: 8px; }
+
+/* =========================================================
+   HERO
+   ========================================================= */
+/* .hero: el layout (relative / min-h / flex / centrado / overflow) ahora son
+   utilidades de Tailwind en el HTML (`relative flex min-h-screen items-center overflow-hidden`). */
+
+/* Fondo del hero: foto original + velo oscuro + luces urbanas.
+   El orden de capas importa: la PRIMERA de la lista va ENCIMA.
+   1) Velo oscuro → garantiza legibilidad del título y del texto.
+   2) Radiales → las "luces urbanas" que ya teníamos, ahora sobre la foto.
+   3) Foto ORIGINAL (assets/image/STREETS.jpg), sin recalcular ni recomprimir
+      (regla del proyecto, igual que el header). Al ser la MISMA URL que el
+      header, no hay descarga extra: viene de la caché.
+   4) Degradado base como RESPALDO por si la foto no carga (nunca queda blanco).
+   Sin `background-attachment: fixed` (da problemas en iOS/móviles). */
+.hero__bg {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(rgba(10,10,10,.65), rgba(10,10,10,.75)),
+        radial-gradient(circle at 20% 30%, rgba(255,255,255,.06), transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(255,255,255,.04), transparent 40%),
+        url('../image/STREETS.jpg'),
+        linear-gradient(160deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
+    background-size: cover;      /* aplica a todas las capas; los degradados cubren igual */
+    background-position: center; /* encuadre central de la foto */
+    background-repeat: no-repeat;
+    z-index: -1;
+}
+
+/* .hero__content: `text-center` ahora es utilidad de Tailwind en el HTML. */
+
+.hero__subtitle {
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-size: .8rem;
+    color: var(--text-soft);
+    margin-bottom: 18px;
+}
+
+.hero__title {
+    font-family: var(--font-hero);
+    font-weight: 400; /* Bahiana solo trae un peso: evita el falso-negrita */
+    font-size: clamp(3.2rem, 11vw, 7rem);
+    line-height: 1;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 22px;
+    padding-bottom: .14em; /* respiro inferior para que no se recorte la base */
+}
+
+.hero__text {
+    max-width: 480px;
+    margin: 0 auto 34px;
+    color: var(--text-soft);
+    font-size: 1.05rem;
+}
+
+/* .hero__btns: el layout (flex / wrap / centrado / gap) ahora son utilidades
+   de Tailwind en el HTML (`flex flex-wrap justify-center gap-[14px]`). */
+
+.hero__scroll {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: .75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-soft);
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+    0%, 100% { transform: translateX(-50%) translateY(0); }
+    50%      { transform: translateX(-50%) translateY(8px); }
+}
+
+/* =========================================================
+   SECCIONES GENERICAS
+   ========================================================= */
+/* .section (`py-[90px]`) y .section__head (`text-center mb-[50px]`) ahora son
+   utilidades de Tailwind en el HTML. */
+
+.section__title {
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 10px;
+}
+
+.section__desc { color: var(--text-soft); }
+
+/* =========================================================
+   DESTACADOS — Grid de productos
+   ========================================================= */
+/* =========================================================
+   DESTACADOS — carrusel horizontal centrado
+   ========================================================= */
+.destacados__carrusel {
+    --destacados-ancho: min(62vw, 380px);
+    --destacados-gap: 10px;
+    position: relative;
+}
+
+/* La escena limita el ancho para que las cards laterales "asomen" */
+.destacados__escena {
+    position: relative;
+    max-width: 808px;
+    margin-inline: auto;
+}
+
+/* Pista con scroll-snap nativo: sin JS la página sigue siendo usable */
+.destacados__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;             /* Firefox */
+    padding-block: 32px;               /* aire para el hover y la sombra */
+    -webkit-overflow-scrolling: touch; /* inercia en iOS */
+}
+.destacados__viewport::-webkit-scrollbar { display: none; }
+
+.destacados__track {
+    display: flex;
+    align-items: stretch;
+    gap: var(--destacados-gap);
+    width: 100%;
+}
+
+/* Espaciadores: permiten centrar también la primera y la última card */
+.destacados__espaciador {
+    flex: 0 0 max(0px, calc(50% - var(--destacados-ancho) / 2 - var(--destacados-gap)));
+    pointer-events: none;
+}
+
+.destacados__track .card {
+    flex: 0 0 var(--destacados-ancho);
+    scroll-snap-align: center;
+    scroll-snap-stop: always;
+    /* Transición del carrusel apilado: al cambiar de card, se desliza y escala.
+       También vale en el fallback horizontal (sin JS), sin perjudicarlo. */
+    transition: transform .5s ease-out, opacity .5s ease-out, filter .5s ease-out, box-shadow .5s ease-out;
+}
+
+/* Foto un poco más vertical (4:5) en el carrusel; cover recorta sin deformar */
+.destacados__track .card__img {
+    height: auto;
+    aspect-ratio: 4 / 5;
+}
+
+/* ============ CARRUSEL APILADO (stacked) ============
+   Se activa cuando JS ya calculó las posiciones (data-listo="si").
+   Las 5 cards se superponen en capas: la activa al centro, al
+   frente; las demás por detrás, más chicas y atenuadas. */
+.destacados__carrusel[data-listo="si"] .destacados__viewport {
+    overflow: visible; /* deja ver las cards laterales que asoman fuera */
+}
+.destacados__carrusel[data-listo="si"] .destacados__track {
+    display: grid;
+    place-items: center;      /* centra cada card en su celda */
+    justify-content: center;  /* centra la columna (ancho de card) en el track */
+}
+.destacados__carrusel[data-listo="si"] .destacados__espaciador {
+    display: none; /* en apilado no hacen falta espaciadores */
+}
+.destacados__carrusel[data-listo="si"] .destacados__track .card {
+    grid-area: 1 / 1; /* todas comparten la misma celda */
+    width: var(--destacados-ancho);
+}
+
+/* Posiciones en capas según el offset (data-pos) respecto a la activa */
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="0"] {
+    transform: translateX(0) scale(1);
+    z-index: 30;
+    opacity: 1;
+    filter: brightness(1);
+    box-shadow: 0 25px 50px rgba(0,0,0,.6); /* sombra pronunciada para despegarla */
+}
+
+/* Adyacentes (1 por lado): por detrás de la central */
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="-1"],
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="1"] {
+    z-index: 20;
+    opacity: .75;
+    filter: brightness(.75);
+}
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="-1"] { transform: translateX(-32%) scale(.9); }
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="1"]  { transform: translateX(32%) scale(.9); }
+
+/* Exteriores (2 por lado): más atrás y más tenues */
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="-2"],
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="2"] {
+    z-index: 10;
+    opacity: .4;
+    filter: brightness(.5);
+}
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="-2"] { transform: translateX(-56%) scale(.75); }
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="2"]  { transform: translateX(56%) scale(.75); }
+
+/* Más allá de la 2.ª posición (±3, ±4): ocultas detrás */
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="-3"],
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="-4"] {
+    transform: translateX(-60%) scale(.7);
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="3"],
+.destacados__carrusel[data-listo="si"] .destacados__track .card[data-pos="4"] {
+    transform: translateX(60%) scale(.7);
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Flechas del carrusel: círculo sutil sobre las cards laterales */
+.destacados__flecha {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 40; /* por encima de las cards apiladas (z-30 la central) */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.14);
+    border-radius: 50%;
+    background-color: rgba(10,10,10,.55);
+    backdrop-filter: blur(6px);
+    color: var(--white);
+    cursor: pointer;
+    transition: opacity .2s ease, background-color .2s ease, border-color .2s ease;
+}
+.destacados__flecha:hover {
+    background-color: rgba(10,10,10,.8);
+    border-color: rgba(255,255,255,.3);
+}
+.destacados__flecha:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+.destacados__flecha:disabled {
+    opacity: .25;
+    pointer-events: none;
+}
+.destacados__flecha--prev { left: 8px; }
+.destacados__flecha--next { right: 8px; }
+
+/* Puntos de paginación */
+.destacados__puntos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 4px;
+}
+.destacados__punto {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: 0;
+    border-radius: 50px;
+    background-color: rgba(255,255,255,.25);
+    cursor: pointer;
+    transition: width .25s ease, background-color .25s ease;
+}
+.destacados__punto.is-activo {
+    width: 24px;
+    background-color: var(--white);
+}
+.destacados__punto:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 3px;
+}
+
+/* El padding superior del carrusel ya separa de la cabecera.
+   El margen reducido del encabezado de Destacados ahora es `mb-7` (Tailwind) en el HTML. */
+
+/* Desktop: más aire entre cards */
+@media (min-width: 768px) {
+    .destacados__carrusel { --destacados-gap: 20px; }
+}
+
+/* En táctil o pantallas angostas se navega con swipe + puntos */
+@media (hover: none), (max-width: 767px) {
+    .destacados__flecha { display: none; }
+}
+
+.card {
+    position: relative; /* referencia para la etiqueta .card__tag (position: absolute) */
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: var(--transition);
+}
+.card:hover {
+    transform: translateY(-6px);
+    border-color: #3a3a3a;
+    box-shadow: 0 20px 40px rgba(0,0,0,.5);
+}
+
+/* Placeholder de imagen del producto */
+.card__img {
+    height: 300px; /* 260 → 300: las fotos verticales (2:3) respiran mejor */
+    background-color: var(--surface-2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+.card__img--1 { background: linear-gradient(135deg, #1f1f1f, #2b2b2b); }
+.card__img--2 { background: linear-gradient(135deg, #232323, #333); }
+.card__img--3 { background: linear-gradient(135deg, #1a1a1a, #2f2f2f); }
+.card__img--4 { background: linear-gradient(135deg, #252525, #353535); }
+.card__img--5 { background: linear-gradient(135deg, #1d1d1d, #303030); }
+
+/* --- Carrusel de fotos dentro de una tarjeta (todos los productos) --- */
+/* La foto visible lleva .is-activa; el resto queda con opacity: 0 (crossfade). */
+.card__foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;        /* recorta sin deformar */
+    object-position: center;
+    opacity: 0;
+    transition: opacity .45s ease;
+    z-index: 0;
+}
+.card__foto.is-activa { opacity: 1; z-index: 1; }
+
+/* Flechas del carrusel: chevron SVG limpio, SIN fondo ni borde.
+   - Área táctil de 40x40 px (el icono visible mide 18): minimalista pero cómoda.
+   - drop-shadow para que el chevron se lea sobre fotos claras sin añadir círculo.
+   - En desktop se revelan al hacer hover o al enfocar la tarjeta (media queries
+     de abajo); en táctil quedan siempre visibles.
+   - z-index 2 para quedar por encima de las fotos. */
+.card__flecha {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--white);
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,.85));
+    opacity: .9;
+    cursor: pointer;
+    transition: opacity .2s ease, transform .2s ease;
+}
+.card__flecha:hover {
+    opacity: 1;
+    transform: translateY(-50%) scale(1.12);
+}
+.card__flecha:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+    border-radius: 6px;
+}
+.card__flecha--prev { left: 4px; }
+.card__flecha--next { right: 4px; }
+
+/* Desktop con mouse: ocultas hasta hover o foco dentro de la tarjeta.
+   `pointer-events: none` evita clics accidentales en el borde de la foto. */
+@media (hover: hover) and (pointer: fine) {
+    .card__flecha { opacity: 0; pointer-events: none; }
+    .card:hover .card__flecha,
+    .card:focus-within .card__flecha { opacity: .9; pointer-events: auto; }
+    .card:hover .card__flecha:hover { opacity: 1; }
+}
+
+/* Táctil (sin hover): siempre visibles y algo más discretas */
+@media (hover: none) {
+    .card__flecha { opacity: .8; }
+}
+
+/* Etiqueta delante del placeholder */
+.card__tag {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    background-color: rgba(255,255,255,.1);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 5px 12px;
+    border-radius: 50px;
+    backdrop-filter: blur(6px);
+}
+
+.card__body { padding: 18px; }
+.card__title { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+.card__price { color: var(--text-soft); font-weight: 700; margin-bottom: 14px; }
+
+/* Selector de tallas (píldoras) */
+.tallas { margin-bottom: 14px; }
+.tallas__label {
+    display: block;
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+}
+.tallas__opciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.tallas__opcion {
+    min-width: 38px;
+    min-height: 32px;
+    padding: 0 8px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-soft);
+    font: inherit;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.tallas__opcion:hover { border-color: var(--text-soft); color: var(--text); }
+.tallas__opcion.is-activa {
+    background: var(--white);
+    border-color: var(--white);
+    color: #000;
+}
+.tallas__opcion:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+
+/* Botones deshabilitados (p. ej. "Elegir talla" hasta marcar una talla) */
+.btn:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+.btn:disabled:hover { transform: none; }
+.btn--small:disabled:hover,
+.btn--small:disabled {
+    background-color: transparent;
+    border-color: var(--border);
+    color: var(--text);
+}
+
+
+/* =========================================================
+   COLECCIÓN — Lookbook
+   ========================================================= */
+/* .lookbook: la grilla (1 col → 3fr/2fr en ≥768) ahora son utilidades de
+   Tailwind en el HTML (`grid grid-cols-1 gap-[18px] md:grid-cols-[3fr_2fr]`). */
+
+.lookbook__item {
+    position: relative;
+    height: 260px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: flex-end;
+    transition: var(--transition);
+}
+
+/* Efecto ZOOM al pasar el cursor: el degradado vive en este ::before y es él
+   quien se escala. El bloque NO crece (lo recorta overflow: hidden + border-radius),
+   así que no se solapa con los vecinos ni mueve el layout. */
+.lookbook__item::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, #1c1c1c, #2a2a2a);
+    transition: transform .6s ease; /* más lenta que la estándar (.3s): se siente intencional */
+}
+.lookbook__item:hover::before { transform: scale(1.15); }
+
+/* Bloque con foto real (Catálogo): la foto rellena el bloque recortando
+   (object-fit: cover, sin deformarse) y el zoom al hover ocurre DENTRO del bloque
+   (overflow: hidden de .lookbook__item lo contiene, la imagen no se sale). En móvil usa
+   la altura fija de .lookbook__item (260 px); en tablet/desktop conserva su proporción
+   apaisada con aspect-ratio para marcar la altura de la fila. */
+.lookbook__item--foto {
+    display: block;
+    background: #050505; /* respaldo mientras carga la foto */
+    aspect-ratio: 1024 / 443; /* proporción apaisada: en tablet/desktop marca la altura de la fila */
+}
+.lookbook__item--foto::before { display: none; } /* el zoom del degradado recortaría la foto */
+
+.lookbook__foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .6s ease; /* mismo zoom que el bloque Accesorios */
+}
+/* Mismo zoom sutil que Accesorios: la imagen crece dentro del bloque, que la recorta
+   con overflow: hidden (no se sale hacia afuera). El overlay NO se escala (es hermano,
+   no hijo), así que el texto queda fijo mientras la foto crece. */
+.lookbook__item--foto:hover .lookbook__foto { transform: scale(1.06); }
+/* El texto va fijo al pie, sobre la foto, en todas las vistas (igual que Accesorios) */
+.lookbook__item--foto .lookbook__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+}
+
+/* Bloque con foto "cover" (Accesorios): la imagen (vertical) rellena todo el bloque
+   recortando lo que sobra (object-fit: cover, sin deformarse), y lleva un SOMBREADO
+   (velo ::after con degradado) sobre ella para que el texto y el botón se lean bien. */
+.lookbook__item--img {
+    display: block;
+    background: #050505; /* respaldo mientras carga la foto */
+}
+.lookbook__item--img::before { display: none; } /* ya no usa el degradado con zoom */
+
+.lookbook__img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .6s ease; /* más lenta que la estándar: se siente intencional */
+}
+/* Zoom sutil al pasar el cursor: conserva la identidad de zoom del Lookbook.
+   El ::after (sombreado) y el overlay NO se escalan (son hermanos, no hijos), así que el
+   velo y el texto quedan fijos mientras la foto crece un poco. */
+.lookbook__item--img:hover .lookbook__img { transform: scale(1.06); }
+
+/* Sombreado: velo oscuro sobre la foto (más denso abajo, donde va el texto) */
+.lookbook__item--img::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0,0,0,.82), rgba(0,0,0,.30) 45%, rgba(0,0,0,.40));
+}
+/* El texto queda fijo al pie, sobre la imagen, en todas las vistas */
+.lookbook__item--img .lookbook__overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+}
+
+.lookbook__overlay {
+    position: relative; /* se dibuja sobre el ::before (que tiene zoom) */
+    z-index: 1;
+    width: 100%;
+    padding: 26px;
+    background: linear-gradient(to top, rgba(0,0,0,.85), transparent);
+}
+.lookbook__overlay h3 {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 12px;
+}
+
+/* =========================================================
+   COLECCIÓN — Catálogo desplegable
+   =========================================================
+   Se abre/cierra con el botón "Explorar" del bloque Catálogo.
+   - Colapsado con `grid-template-rows: 0fr` (el contenido vive en
+     .catalogo__inner con min-height: 0 y overflow: hidden), así la
+     transición anima hasta la altura real del contenido sin trucos
+     de max-height.
+   - `opacity` acompaña el despliegue para un fundido suave.
+   - `aria-hidden` + `inert` los gestiona catalogo.js (accesibilidad). */
+.catalogo {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    margin-top: 0;
+    transition: grid-template-rows .45s ease, opacity .35s ease, margin-top .45s ease;
+}
+.catalogo__inner {
+    overflow: hidden;
+    min-height: 0;
+}
+.catalogo.abierto {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    margin-top: 28px;
+}
+
+/* Grilla de productos: la grilla (2 → 3 → 4 columnas) ahora son utilidades de
+   Tailwind en el HTML (`grid grid-cols-2 gap-[18px] md:grid-cols-3 lg:grid-cols-4`). */
+
+/* =========================================================
+   NUEVA COLECCIÓN — Marquesina infinita
+   =========================================================
+   Carrusel continuo (marquee): el track se desplaza solo en
+   bucle. El movimiento lo controla marquesina.js (scroll horizontal
+   con requestAnimationFrame sobre un track duplicado 2 veces), de
+   modo que las flechas laterales puedan saltar exactamente una card.
+   Cada card lleva `margin-right` (no `gap`) para que la medida del
+   set sea exacta. */
+.marquesina__escena {
+    position: relative;
+}
+
+.marquesina__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-behavior: auto; /* los saltos los aplica JS directamente sobre scrollLeft */
+    scrollbar-width: none; /* Firefox: sin barra de scroll visible */
+    padding-block: 32px; /* aire para el hover (translateY) y la sombra de .card */
+    /* Fundido lateral: las cards aparecen/desaparecen suave en los bordes */
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
+.marquesina__viewport::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+
+.marquesina__track {
+    display: flex;
+    width: max-content;
+}
+
+/* Flechas laterales: circulares, semitransparentes, por encima del carrusel */
+.marquesina__flecha {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 50%;
+    background: rgba(10,10,10,.72);
+    backdrop-filter: blur(8px);
+    color: var(--white);
+    cursor: pointer;
+    transition: var(--transition);
+}
+.marquesina__flecha--prev { left: 12px; }
+.marquesina__flecha--next { right: 12px; }
+.marquesina__flecha:hover {
+    background: rgba(20,20,20,.92);
+    border-color: rgba(255,255,255,.4);
+}
+.marquesina__flecha:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+
+/* Cada card de la marquesina: ancho fijo + margen derecho (clave del bucle) */
+.marquesina__card {
+    flex: 0 0 clamp(230px, 26vw, 300px);
+    margin-right: 20px;
+}
+
+/* La portada es un <button>: rellena el bloque y abre el modal.
+   Reset del estilo de botón y foto 4:5 (cover recorta sin deformar). */
+.marquesina__card .card__img {
+    height: auto;
+    aspect-ratio: 4 / 5;
+    display: block;
+}
+.marquesina__abrir {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: center;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+}
+.marquesina__abrir:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: -2px;
+}
+
+/* Zoom sutil al hover/foco de la foto (contenido por el overflow: hidden de .card).
+   Igual que el Lookbook y Nosotros: la imagen crece dentro del bloque, sin salirse. */
+.marquesina__card .card__foto {
+    transition: opacity .45s ease, transform .6s ease;
+}
+.marquesina__card:hover .card__foto,
+.marquesina__abrir:focus-visible .card__foto {
+    transform: scale(1.06);
+}
+
+/* Etiqueta "Ver conjunto" que aparece al pasar el cursor (o al enfocar) */
+.marquesina__ver {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    z-index: 2;
+    padding: 6px 14px;
+    border: 1px solid rgba(255,255,255,.22);
+    border-radius: 50px;
+    background: rgba(10,10,10,.72);
+    color: var(--white);
+    font-size: .72rem;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+.marquesina__card:hover .marquesina__ver,
+.marquesina__abrir:focus-visible .marquesina__ver {
+    opacity: 1;
+}
+
+/* =========================================================
+   MODAL — Piezas de un conjunto (ventana flotante)
+   ========================================================= */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1100; /* debajo del drawer (1200), encima del header (1000) */
+    background: rgba(0,0,0,.72);
+    backdrop-filter: blur(6px);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .3s ease, visibility .3s ease;
+}
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1110;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity .3s ease, transform .3s ease, visibility .3s ease;
+    /* No captura clics: así el clic fuera del panel llega al overlay y cierra */
+    pointer-events: none;
+}
+.modal.active {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+
+.modal__inner {
+    position: relative;
+    width: 100%;
+    max-width: 900px;
+    max-height: 92dvh;
+    overflow-y: auto;
+    /* Sin barra de scroll visible: el contenido está acotado para que quepa;
+       si una pantalla muy baja lo necesita, se desplaza con rueda/touch igual. */
+    scrollbar-width: none;      /* Firefox */
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    pointer-events: auto; /* el panel sí recibe clics */
+}
+.modal__inner::-webkit-scrollbar { display: none; } /* Chrome/Safari */
+
+.modal__close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface-2);
+    color: var(--white);
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: var(--transition);
+}
+.modal__close:hover {
+    background: #2a2a2a;
+    border-color: #3a3a3a;
+}
+.modal__close:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+
+.modal__eyebrow {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-soft);
+    margin-bottom: 8px;
+}
+.modal__title {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 4px;
+    padding-right: 48px; /* deja sitio al botón ✕ */
+}
+.modal__precio {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--white);
+}
+.modal__precio span {
+    font-size: .82rem;
+    font-weight: 400;
+    color: var(--text-soft);
+}
+
+/* Grilla de piezas: la grilla (1 → 2 columnas) ahora son utilidades de Tailwind
+   en el HTML (`mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2`). */
+.modal__pieza {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+.modal__pieza img {
+    display: block;
+    width: 100%;
+    height: clamp(200px, 40dvh, 360px); /* acota la altura para que el modal quepa sin scroll */
+    object-fit: cover;
+    object-position: center;
+}
+.modal__pieza-info {
+    padding: 14px;
+}
+.modal__pieza-info h4 {
+    font-size: .95rem;
+    margin-bottom: 4px;
+}
+.modal__pieza-precio {
+    color: var(--text-soft);
+    font-weight: 700;
+    margin-bottom: 12px;
+}
+
+.modal__agregar {
+    margin-top: 18px;
+}
+
+/* Móvil (grilla en 1 columna): fotos algo más bajas para que quepan las dos */
+@media (max-width: 639px) {
+    .modal__pieza img {
+        height: clamp(160px, 26dvh, 240px);
+    }
+}
+
+@media (min-width: 640px) {
+    /* .modal__grid: la variante de 2 columnas ahora es `sm:grid-cols-2` (Tailwind). */
+}
+
+/* =========================================================
+   NOSOTROS
+   ========================================================= */
+.about__inner {
+    /* La grilla (1 col → 2 en ≥768) y el gap ahora son utilidades de Tailwind
+       en el HTML (`grid grid-cols-1 gap-10 md:grid-cols-2`). Aquí solo queda
+       la alineación vertical, que Tailwind no reemplazó. */
+    align-items: center;
+}
+
+.about__img {
+    position: relative;
+    overflow: hidden;
+    height: 340px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.07), transparent 50%),
+        linear-gradient(135deg, #1c1c1c, #262626);
+}
+
+.about__foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transition: transform .6s ease;
+}
+
+.about__img:hover .about__foto {
+    transform: scale(1.06);
+}
+
+.about__text p {
+    color: var(--text-soft);
+    margin-bottom: 16px;
+}
+.about__text .btn { margin-top: 10px; }
+
+/* =========================================================
+   FOOTER
+   ========================================================= */
+.footer {
+    border-top: 1px solid var(--border);
+    background-color: var(--surface);
+    padding-top: 60px;
+}
+
+/* .footer__inner: la grilla (1 col → 2fr/1fr/1fr en ≥768) ahora son utilidades
+   de Tailwind en el HTML (`grid grid-cols-1 gap-9 pb-10 md:grid-cols-[2fr_1fr_1fr]`). */
+
+.footer__brand p { color: var(--text-soft); margin-top: 12px; font-size: .9rem; }
+
+.footer__links h4,
+.footer__social h4 {
+    font-size: .85rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--white);
+    margin-bottom: 16px;
+}
+/* .footer__links ul: el layout (flex col / gap) ahora son utilidades de Tailwind. */
+.footer__links a { color: var(--text-soft); font-size: .92rem; transition: var(--transition); }
+.footer__links a:hover { color: var(--white); padding-left: 5px; }
+
+/* .footer__icons: el layout (flex / gap) ahora son utilidades de Tailwind (`flex gap-3`). */
+.footer__icons a {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    transition: var(--transition);
+}
+.footer__icons img {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+    display: block;
+}
+.footer__icons a:hover {
+    background-color: var(--white);
+    border-color: var(--white);
+}
+
+/* Botón flotante de WhatsApp (fijo abajo a la derecha) */
+.whatsapp-float {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 90; /* por debajo del drawer (1200) y del header (1000) */
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    transition: var(--transition);
+}
+.whatsapp-float img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+.whatsapp-float:hover {
+    transform: scale(1.08);
+}
+
+.footer__bottom {
+    border-top: 1px solid var(--border);
+    padding-block: 22px;
+    text-align: center;
+    color: var(--text-soft);
+    font-size: .82rem;
+}
+
+/* =========================================================
+   CARRITO — Drawer lateral + Checkout (pago)
+   ========================================================= */
+
+/* Fondo semitransparente detrás del panel */
+.drawer-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(0,0,0,.65);
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .35s ease, visibility .35s ease;
+    z-index: 1100; /* por debajo del panel (1200), por encima del header (1000) */
+}
+.drawer-overlay.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* El panel en sí */
+.drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 100%;
+    max-width: 430px;
+    height: 100vh; /* fallback para navegadores sin dvh */
+    height: 100dvh;
+    background-color: var(--surface);
+    border-left: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden; /* el scroll vive en .drawer__view */
+    transform: translateX(100%); /* oculto a la derecha */
+    transition: transform .4s cubic-bezier(.22, 1, .36, 1); /* salida suave y "con peso" */
+    z-index: 1200;
+}
+.drawer.active { transform: translateX(0); }
+
+/* Encabezado del panel */
+.drawer__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 22px 24px 16px;
+    border-bottom: 1px solid var(--border);
+}
+.drawer__eyebrow {
+    font-size: .66rem;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: var(--text-soft);
+    margin-bottom: 4px;
+}
+.drawer__title {
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    letter-spacing: 1px;
+    line-height: 1.1;
+    color: var(--white);
+}
+.drawer__close {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1;
+    transition: var(--transition);
+}
+.drawer__close:hover {
+    background-color: var(--white);
+    border-color: var(--white);
+    color: #000;
+    transform: rotate(90deg);
+}
+
+/* Indicador de pasos: 01 Carrito → 02 Pago → 03 Listo */
+.steps {
+    display: flex;
+    gap: 8px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+}
+.steps__item {
+    flex: 1;
+    white-space: nowrap;
+    text-align: center;
+    font-size: .68rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-soft);
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    padding: 7px 4px;
+    transition: var(--transition);
+}
+.steps__item span {
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: .92rem;
+    margin-right: 3px;
+}
+.steps__item.is-active {
+    background-color: var(--white);
+    border-color: var(--white);
+    color: #000;
+    font-weight: 700;
+}
+.steps__item.is-done { color: var(--white); border-color: #3a3a3a; }
+
+/* Zona con scroll (las 3 vistas) */
+.drawer__view {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px 24px;
+}
+.drawer__view[hidden] { display: none; }
+.drawer__view--center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+/* ---------- Paso 1: lista de productos ---------- */
+.cart-list { display: flex; flex-direction: column; gap: 14px; }
+
+.cart-item {
+    display: grid;
+    grid-template-columns: 68px 1fr;
+    gap: 14px;
+    align-items: start;
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px;
+}
+/* Miniatura: aporta el tamano; el degradado lo da .card__img--1...4
+   o, si el producto trae una foto real, <img> con object-fit: cover. */
+.cart-item__img {
+    width: 68px;
+    height: 68px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    object-fit: cover; /* solo afecta a <img>; en el <div> degradado es inocuo */
+    background-color: var(--surface);
+}
+.cart-item__info { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cart-item__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+}
+.cart-item__title {
+    font-size: .88rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+.cart-item__remove {
+    flex-shrink: 0;
+    background: none;
+    border: none;
+    padding: 0 3px;
+    color: var(--text-soft);
+    font-size: .95rem;
+    line-height: 1;
+    transition: var(--transition);
+}
+.cart-item__remove:hover { color: #ff6b6b; transform: rotate(90deg); }
+.cart-item__price { font-size: .8rem; color: var(--text-soft); }
+.cart-item__talla {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--text-soft);
+}
+.cart-item__bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 4px;
+}
+
+/* Selector de cantidad */
+.qty {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 2px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50px;
+}
+.qty__btn {
+    width: 26px;
+    height: 26px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    font-size: .95rem;
+    line-height: 1;
+    transition: var(--transition);
+}
+.qty__btn:hover { background-color: var(--white); color: #000; }
+.qty__num { min-width: 26px; text-align: center; font-size: .85rem; font-weight: 700; }
+.cart-item__total { font-size: .95rem; font-weight: 700; color: var(--white); }
+
+/* Carrito vacío */
+.cart-empty { text-align: center; padding: 44px 8px; }
+.cart-empty__title {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+    color: var(--white);
+    margin-bottom: 8px;
+}
+.cart-empty__text { color: var(--text-soft); font-size: .9rem; margin-bottom: 22px; }
+
+/* Resumen de totales (fijo abajo del panel, solo en el paso 1) */
+.cart-summary {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 18px 24px 22px;
+    border-top: 1px solid var(--border);
+    background-color: var(--surface);
+}
+.cart-summary[hidden] { display: none; }
+.cart-summary__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: .92rem;
+    color: var(--text);
+}
+.cart-summary__row strong { font-weight: 600; }
+.cart-summary__row--soft { color: var(--text-soft); font-size: .85rem; }
+.cart-summary__row--total {
+    margin-top: 4px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    letter-spacing: 1px;
+    color: var(--white);
+}
+.cart-summary__row--total strong { font-family: var(--font-display); font-weight: 400; }
+.cart-summary .btn { margin-top: 6px; }
+
+/* ---------- Paso 2: pago ---------- */
+
+/* Vista previa de la tarjeta */
+.pay-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 22px;
+    margin-bottom: 22px;
+    border: 1px solid #333;
+    border-radius: 16px;
+    background:
+        radial-gradient(circle at 85% 15%, rgba(255,255,255,.10), transparent 45%),
+        linear-gradient(135deg, #1c1c1c 0%, #2a2a2a 55%, #141414 100%);
+    box-shadow: 0 18px 35px rgba(0,0,0,.45);
+}
+.pay-card__top { display: flex; align-items: center; justify-content: space-between; }
+.pay-card__chip {
+    width: 42px;
+    height: 30px;
+    position: relative;
+    border-radius: 6px;
+    background: linear-gradient(135deg, #d8c27a, #a08b45);
+    overflow: hidden;
+}
+.pay-card__chip::after {
+    content: '';
+    position: absolute;
+    inset: 6px 4px;
+    border: 1px solid rgba(0,0,0,.35);
+    border-radius: 3px;
+}
+.pay-card__brand {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    letter-spacing: 2px;
+    color: var(--white);
+}
+.pay-card__brand span { color: var(--text-soft); }
+.pay-card__number {
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: 1.55rem;
+    letter-spacing: 3px;
+    color: var(--white);
+}
+.pay-card__foot { display: flex; justify-content: space-between; gap: 14px; }
+.pay-card__block { min-width: 0; }
+.pay-card__label {
+    display: block;
+    font-size: .58rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-soft);
+    margin-bottom: 3px;
+}
+.pay-card__value {
+    font-size: .8rem;
+    letter-spacing: .5px;
+    text-transform: uppercase;
+    color: var(--text);
+    overflow-wrap: anywhere;
+}
+
+/* Formulario */
+.pay-form { display: flex; flex-direction: column; gap: 15px; }
+.pay-form[hidden] { display: none; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.field__label {
+    font-size: .72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-soft);
+}
+.field__input {
+    width: 100%;
+    padding: 13px 14px;
+    background-color: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: .95rem;
+    letter-spacing: 1px;
+    transition: var(--transition);
+}
+.field__input::placeholder { color: #5a5a5a; letter-spacing: 1.5px; }
+.field__input:focus {
+    outline: none;
+    border-color: var(--white);
+    background-color: #1f1f1f;
+}
+.field--error .field__input { border-color: #e5484d; }
+.field--error .field__input:focus { box-shadow: 0 0 0 3px rgba(229,72,77,.18); }
+.field--error .field__label { color: #ff7b7f; }
+.field__msg { font-size: .74rem; color: #ff7b7f; }
+.field__msg:empty { display: none; }
+
+/* Aviso de demo (proyecto sin backend) */
+.pay-note {
+    padding: 10px 12px;
+    text-align: center;
+    font-size: .76rem;
+    color: var(--text-soft);
+    background-color: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+}
+
+/* Pie de acciones del paso 2: queda fijo abajo */
+.pay-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 16px 24px 20px;
+    border-top: 1px solid var(--border);
+    background-color: var(--surface);
+}
+.pay-actions[hidden] { display: none; }
+.pay-actions .pay-note { margin: 0; }
+
+/* Botón a todo el ancho */
+.btn--block { display: block; width: 100%; text-align: center; }
+
+/* Estado "procesando" (simulación de la pasarela) */
+.pay-loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    padding: 70px 0;
+    color: var(--text-soft);
+    font-size: .9rem;
+}
+.pay-loading[hidden] { display: none; }
+.spinner {
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    border: 3px solid var(--border);
+    border-top-color: var(--white);
+    animation: girar .8s linear infinite;
+}
+@keyframes girar { to { transform: rotate(360deg); } }
+
+/* ---------- Paso 3: confirmación ---------- */
+.done {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding: 30px 6px;
+}
+.done__icon {
+    width: 74px;
+    height: 74px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: var(--white);
+    color: #000;
+    font-size: 2.1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+.done__title {
+    font-family: var(--font-display);
+    font-size: 1.9rem;
+    letter-spacing: 1px;
+    color: var(--white);
+}
+.done__order { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.done__order span {
+    font-size: .66rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--text-soft);
+}
+.done__order strong {
+    font-family: var(--font-pixel);
+    font-weight: 400;
+    font-size: 1.7rem;
+    letter-spacing: 2px;
+    color: var(--white);
+}
+.done__text { font-size: .88rem; color: var(--text-soft); max-width: 300px; }
+.done .btn { margin-top: 8px; }
+
+/* =========================================================
+   RESPONSIVE — Tablet (>= 768px)
+   ========================================================= */
+
+@media (min-width: 768px) {
+    .container { padding-inline: 40px; }
+
+    /* El panel gana un poco de ancho cuando ya hay espacio */
+    .drawer { max-width: 460px; }
+
+    .lookbook__item { height: auto; } /* los bloques estiran a la altura de la fila (la marca la foto) */
+    /* Las grillas responsive de .lookbook, .about__inner, .footer__inner y
+       .catalogo__grid ahora son variantes md:/lg: de Tailwind en el HTML. */
+}
+
+/* =========================================================
+   RESPONSIVE — Desktop (>= 1024px)
+   ========================================================= */
+@media (min-width: 1024px) {
+    /* Mostrar menú normal, ocultar hamburguesa */
+    .nav__toggle { display: none; }
+
+    .nav {
+        position: static;
+        width: auto;
+        max-width: none;
+        height: auto;
+        background: none;
+        border: none;
+        padding: 0;
+    }
+    .nav__link:hover,
+    .nav__link.activo { padding-left: 0; } /* en desktop no hay sangria: evita el desfase del enlace activo */
+
+    .lookbook__item { height: auto; }
+    /* .nav__list (fila en desktop), .lookbook y .catalogo__grid (4 columnas)
+       ahora son variantes lg: de Tailwind en el HTML. */
+}
+
+/* =========================================================
+   ACCESIBILIDAD — Reducir movimiento (prefers-reduced-motion)
+   ========================================================= */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; } /* anula el scroll suave */
+    .hero__scroll { animation: none; } /* anula el "bounce" */
+    .lookbook__item::before { transition: none; } /* anula el zoom de los bloques del lookbook */
+    .lookbook__item:hover::before { transform: none; }
+    .lookbook__foto { transition: none; } /* zoom de la foto sin transición */
+    .lookbook__item--foto:hover .lookbook__foto { transform: none; } /* sin zoom de la foto de Catálogo */
+    .lookbook__img { transition: none; } /* la foto de Accesorios sin zoom ni transición */
+    .lookbook__item--img:hover .lookbook__img { transform: none; }
+    .about__foto { transition: none; } /* la foto de Nosotros sin zoom ni transición */
+    .about__img:hover .about__foto { transform: none; }
+
+    /* Carrusel de producto: sin fundido (el cambio de foto es instantáneo;
+       las flechas siguen funcionando) */
+    .card__foto { transition: none; }
+    .card__flecha { transition: none; }
+
+    /* Carrusel de Destacados: saltos instantáneos y sin transición de escala */
+    .destacados__viewport { scroll-behavior: auto; }
+    .destacados__track .card { transition: none; }
+    .destacados__punto { transition: none; }
+    .destacados__flecha { transition: none; }
+
+    /* Catálogo: abrir/cerrar sin transición (aparece de golpe) */
+    .catalogo { transition: none; }
+
+    /* Anula la entrada/salida del drawer y los giros de sus botones */
+    .drawer,
+    .drawer-overlay,
+    .drawer__close,
+    .cart-item__remove { transition: none; }
+    .drawer__close:hover,
+    .cart-item__remove:hover { transform: none; }
+
+    /* Botón flotante de WhatsApp: sin zoom ni transición */
+    .whatsapp-float { transition: none; }
+    .whatsapp-float:hover { transform: none; }
+
+    /* Marquesina: sigue moviéndose (el auto-avance no depende de reduced-motion);
+       aquí solo se quitan transiciones y easing para no animar de más. */
+    .marquesina__ver { transition: none; }
+    .marquesina__flecha { transition: none; }
+    .marquesina__card .card__foto { transition: none; } /* sin zoom en la foto */
+    .marquesina__card:hover .card__foto,
+    .marquesina__abrir:focus-visible .card__foto { transform: none; }
+
+    /* Modal: sin transición de entrada/salida */
+    .modal,
+    .modal-overlay,
+    .modal__close { transition: none; }
+    .modal { transform: none; }
+
+    /* Selector de tallas: sin transición en las píldoras */
+    .tallas__opcion { transition: none; }
+}
