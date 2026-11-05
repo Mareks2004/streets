@@ -312,7 +312,7 @@ Secciones, en orden:
 |---|---|---|
 | Header | `#header` | **Transparente arriba** (deja ver el fondo del hero; **sin foto propia**, para no repetirla en una banda con otro recorte) y **oscuro + blur al hacer scroll** (`.scrolled`: `rgba(10,10,10,.85)` + `backdrop-filter: blur(12px)` + borde). Logo `STR<span>EETS</span>` (dos tonos), `<nav id="nav">` con 5 enlaces, botón carrito (`#cart-open` + badge `#cart-badge`) y botón hamburguesa (`#nav-toggle`). |
 | Hero | `#inicio` | **Fondo con la foto optimizada del hero** (`<picture>` AVIF 960/1280/1920/2560 + JPEG de respaldo, ver §6), `.hero__subtitle`, **`h1.hero__title` = "STREETS"** con la fuente **Bahiana** (`--font-hero`), `.hero__text`, botones y `.hero__scroll`. |
-| Destacados | `#destacados` | **Carrusel apilado (stacked)** (`.destacados__carrusel`) con **5 `article.card`** en capas: la activa al centro (al frente, sombra pronunciada), las adyacentes y exteriores por detrás (más chicas y atenuadas). Flechas SVG circulares (`z-40`), puntos de paginación y transición `transform/opacity/filter` al cambiar (ver §6 y §7.7). Las cards **no** abren modal: solo muestran su carrusel de fotos y el botón "Agregar". |
+| Destacados | `#destacados` | **Carrusel apilado (stacked)** (`.destacados__carrusel`) con **5 `article.card`** en capas: la activa al centro (al frente, sombra pronunciada), las adyacentes y exteriores por detrás (más chicas y atenuadas). Flechas SVG circulares (`z-40`), puntos de paginación, **swipe táctil** en el celular y transición `transform/opacity/filter` al cambiar (ver §6 y §7.7). Las cards **no** abren modal: solo muestran su carrusel de fotos y el botón "Agregar". |
 | Colección / Lookbook | `#coleccion` | `.lookbook` con **2 `.lookbook__item`**: el grande `--foto` (Catálogo) y **Accesorios `--img`**. Ambos usan foto real con `object-fit: cover` (rellenan recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, sin salirse). El grande conserva su **proporción apaisada** con `aspect-ratio: 1024/443` (marca la altura de la fila) y lleva **`width: 100%`** (con `min-width: 0` en `.lookbook__item`) para que **en móvil no desborde la columna** (§11-60); Accesorios usa una foto **vertical** con un **sombreado** (`::after`). En tablet/desktop van **lado a lado** (`3fr 2fr`, foto a la izquierda más ancha); en móvil quedan **apilados** (260 px). El `.lookbook__overlay` va **siempre** superpuesto al pie (`position: absolute`) sobre la foto, en todas las vistas. Ambos bloques llevan botón "Explorar". |
 | Nueva Colección | `#nueva-coleccion` | **Marquesina infinita** (`.marquesina__escena` → `.marquesina__viewport` → `.marquesina__track`): 6 `article.card` de conjuntos que se desplazan solas en bucle (scroll horizontal con `requestAnimationFrame`, controlado por `marquesina.js`). A los extremos hay **dos flechas** (`.marquesina__flecha`) para saltar de producto en producto. La portada de cada card es un `<button class="marquesina__abrir">` que abre el **modal de piezas** (`#modal-conjunto`) con las 2 prendas que completan el conjunto, sus precios y botones "Agregar". Ver subsección siguiente, §7.10 y §7.11. |
 | Nosotros | `#nosotros` | `.about__img` (foto real `assets/image/historia/historia.png`, 598x798 vertical, con `object-fit: cover` y **zoom sutil contenido** al hover) + `.about__text`. |
@@ -599,10 +599,20 @@ genera el JS (`catalogo.js` / `modal-conjunto.js`); en Destacados va escrito en 
 - **Transición**: `transform / opacity / filter / box-shadow` con `.5s ease-out` en
   `.destacados__track .card`, para que al cambiar de card se deslicen y escalen suaves.
 - **Controles**: flechas circulares laterales (44 px, `z-index: 40` por encima de las cards; solo
-  visibles en desktop con hover), puntos debajo (uno por card, generados por JS) y teclado
-  (`← →`, `Inicio`, `Fin`). Clic en una card lateral la trae al centro.
-- **Finito**: en la primera/última card la flecha correspondiente queda `disabled`. Arranca en la
-  **3.ª card** para que el abanico se vea completo.
+  visibles en desktop con hover), puntos debajo (uno por card, generados por JS), teclado
+  (`← →`, `Inicio`, `Fin`) y **swipe táctil** con el dedo en el celular/tablet. Clic en una card
+  lateral la trae al centro.
+- **Swipe táctil** (§7.7): se desliza el dedo a los lados para pasar de card (no hay scroll
+  horizontal nativo en el modo apilado). El gesto lo maneja `destacados.js` con Pointer Events y
+  solo responde a dedo/lápiz (el mouse sigue con flechas/puntos/teclado). El track acompaña el
+  dedo y vuelve a su sitio con un snap-back de 250 ms. Con `prefers-reduced-motion` el cambio y
+  el retorno son instantáneos.
+- **Área táctil de los puntos:** el punto visible sigue midiendo 8 px, pero un `::before` con
+  `inset: -14px -7px` da ~36 px de alto de zona pulsable; en móvil el `gap` de
+  `.destacados__puntos` sube a 14 px para que dos zonas vecinas no se solapen.
+- **Finito**: en la primera/última card la flecha correspondiente queda `disabled` y el swipe
+  hacia ese lado se resiste (el track se mueve solo un 35 %). Arranca en la **3.ª card** para que
+  el abanico se vea completo.
 - Medidas: `--destacados-ancho: min(62vw, 380px)`, escena `max-width: 808px`. La foto de estas
   cards usa `aspect-ratio: 4 / 5`; el resto de `.card__img` sigue con 300 px.
 - **Fallback sin JS**: sin `data-listo` el `.destacados__track` sigue siendo un `flex` con
@@ -796,9 +806,27 @@ Colección/Lookbook → Nosotros → Footer → **Responsive** (`@media min-widt
   sincroniza puntos (`is-activo`) y `disabled` de las flechas (finito: primera/última).
 - **Flechas** (`← →`): cambian `indiceActual` ± 1. **Teclado:** `← →`, `Inicio`, `Fin`.
 - **Clic en una card lateral** la trae al centro (salvo que el clic sea en un botón o enlace).
+- **Swipe táctil** (Pointer Events, solo `pointerType` `touch`/`pen`; el mouse se ignora):
+  - `pointerdown` sobre el track inicia el gesto (solo el puntero primario y uno a la vez).
+  - A los **10 px** (`DECISION`) se decide: si `|dx| > |dy| * 1.2` es horizontal y lo maneja el
+    carrusel; si no, el gesto se cancela y la página scrollea normal (el CSS pone
+    `touch-action: pan-y pinch-zoom` en `.destacados__escena` para que el navegador no se quede
+    el gesto horizontal).
+  - Mientras se arrastra, el `.destacados__track` se traslada con `translateX(dx)` (solo se anima
+    su `opacity` con `cards-anim.js`, así que no choca). En la primera/última card el arrastre
+    hacia el lado imposible se multiplica por `.35` (resistencia).
+  - Al soltar (`pointerup`): cambia de card si el arrastre llegó a **40 px** (`UMBRAL`) o si fue un
+    **flick** (≥18 px en menos de 260 ms). `pointercancel` cancela el gesto.
+  - `soltarTrack()` devuelve el track a su sitio: `transform` a `0` con `.25s ease-out` y limpieza
+    del `style` inline (instantáneo con `prefers-reduced-motion`). Un contador `tokenSoltar`
+    invalida limpiezas pendientes si ya empezó otro gesto.
+  - **Supresión del clic:** un `click` en fase de captura sobre `.destacados__carrusel` se anula si
+    ocurre dentro de los **350 ms** posteriores a un swipe y el objetivo está dentro del track,
+    para que el gesto no active sin querer "Agregar", una talla o las flechas de foto.
 - **Arranque:** `actualizar()` + `data-listo="si"`; arranca en la **3.ª card** (`indiceInicial = 2`)
   para que el abanico se vea completo.
-- **`prefers-reduced-motion`:** lo maneja la CSS (`transition: none` en `.destacados__track .card`).
+- **`prefers-reduced-motion`:** lo maneja la CSS (`transition: none` en `.destacados__track .card`);
+  el swipe sigue funcionando pero el snap-back es instantáneo (lo comprueba `destacados.js`).
 
 ### 7.8 `scroll.js` (módulo ES) — scroll suave con Lenis
 - Importa `Lenis` desde `./vendor/lenis.mjs`. Bajo `prefers-reduced-motion` **no** se inicializa
@@ -1084,6 +1112,18 @@ Estas son trampas reales que ya costaron tiempo. No repetirlas:
     y `marquesina.js`; si se repite y son productos distintos, renombrar (aquí quedaron
     `conjunto-mezclilla-azul` / `pantalon-mezclilla-azul`).
 
+20. **`overflow-x: hidden` en `body` NO siempre recorta: en Firefox la página se deja arrastrar a
+    los lados.** Las cards exteriores del carrusel apilado de Destacados (`data-pos="±2"`,
+    `translateX(±56%)`) sobresalen del viewport a propósito, y con solo `body { overflow-x: hidden }`
+    la página se desplazaba **~37 px en horizontal** en el celular (en Firefox). `scrollWidth`
+    daba 415 con `clientWidth` 378 a 390 px, y `window.scrollTo(200, 0)` dejaba `scrollX ≈ 37`.
+    → Poner **`overflow-x: clip` en `html`**: recorta el desborde lateral **sin crear un
+    contenedor de scroll** (`overflow-y` sigue `visible`, así que el scroll vertical y Lenis no se
+    tocan) y deja el `overflow-x: hidden` del `body` como respaldo para navegadores sin `clip`.
+    Ojo: `clip` en el `body` **no** sirve como sustituto en todos los motores; va en `html`.
+    Para detectarlo no basta una captura: medir `document.documentElement.scrollWidth` vs
+    `clientWidth` y probar `scrollTo(200, 0)` + leer `scrollX` (§10, §11-63).
+
 ---
 
 ## 9. Estado actual y pendientes
@@ -1094,7 +1134,7 @@ en el título, animación de entrada de los productos
 (`cards-anim.js`), arreglo de las etiquetas `.card__tag`, favicon SVG inline, **efecto zoom
 en los bloques del Lookbook** (`::before` con `scale(1.15)` al hover, salvo la foto) y un **pase de
 pulido** (menú móvil con bloqueo de scroll y `100dvh`, enlace activo sin desfase en desktop,
-`prefers-reduced-motion` en CSS, listeners `scroll` passive y AGENTS.md sincronizado). Además, **carrito y métodos de pago con validación**: drawer lateral (Carrito → Pago → Confirmación), totales con **IVA 19% sumado**, tarjeta con validación Luhn, vencimiento MM/AA no vencida, CVV 3–4 dígitos, vista previa de la tarjeta, spinner de simulación y animación de éxito con anime.js. **El sitio es una sola página** (`index.html`) con todas las secciones una debajo de otra y scroll continuo (navegación por anclas con enlace activo por scroll); además hay **4 páginas sueltas de respaldo** (`destacados.html`, `coleccion.html`, `nueva-coleccion.html`, `nosotros.html`) que muestran una sección cada una, para la rúbrica de "varios .html" (§6, §8-17, §11-55). Sin backend y con acceso por HTTP. **La foto del hero se sirve optimizada** (`<picture>` con AVIF 960/1280/1920/2560 + JPEG de respaldo, `assets/image/hero/`, preload + `fetchpriority="high"` + LQIP inline; el original `STREETS.jpg` de 7,5 MB se conserva pero ya no se descarga, §11-62), con el velo oscuro en `.hero__bg::after` y el degradado como respaldo. El **header quedó transparente arriba** (deja ver el hero) y pasa a **oscuro + blur al hacer scroll** (`.scrolled`); se le quitó la foto propia y su velo `::before` para no duplicar la banda. El **producto 1 (Polera Oversize BLACK), el producto 2 (Hoodie "Barrio Sur"), el producto 3 (Poleron "Mapuche"), el producto 4 (Polera "Puerto") y el producto 5 (Polera Oversize "Valparaíso")** tienen **2 fotos reales cada uno con carrusel** (`carrusel.js`: fotos estáticas, cambio **solo manual con las flechas**, sin auto-avance), y su **miniatura en el carrito muestra la foto real**. En **Destacados**, las 5 cards viven en un **carrusel apilado (stacked)** (`destacados.js`): la activa va al centro al frente (con sombra pronunciada), las adyacentes y exteriores quedan por detrás (más chicas y atenuadas), y se navega con flechas, puntos, clic en card lateral y teclado (finito, sin autoplay). El **bloque Catálogo** ya usa su foto real (`assets/image/otoño-invierno/trebol-barroco.jpg`) en el bloque grande del Lookbook: va con `object-fit: cover` y **zoom contenido** (la imagen crece **dentro** del bloque, sin salirse), conservando su proporción apaisada con `aspect-ratio: 1024/443`; el texto va superpuesto al pie en todas las vistas. El **Lookbook quedó con 2 bloques**: se **eliminó el bloque Footwear** (no se vende calzado) y **Accesorios** ahora va **lado a lado** con la foto en tablet/desktop (`3fr 2fr`, foto a la izquierda) y **apilado** en móvil, con su botón **"Explorar"**. El bloque **Accesorios** usa una foto real **vertical** (`assets/image/nuestra_historia/1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png`, 598x798) con `object-fit: cover` (rellena recortando) y un **sombreado** (velo `::after`) para que el texto se lea. Además, **scroll suave con Lenis** (`scroll.js`): inercia en el desplazamiento con la rueda, enlaces de ancla que usan `lenis.scrollTo` y pausa automática al abrir el menú/drawer (`body.no-scroll`). Por último, **catálogo desplegable** (`catalogo.js`): el botón "Explorar" abre/cierra un panel bajo el Lookbook con **todas las prendas** (las 5 de Destacados + 7 nuevas: Polera Rosada, Polera Azul, Hoodie Negro, Perfect hoodie negro, Conjunto Mezclilla Azul, Pantalón Mezclilla Azul y Polera con Diseño Azul), renderizadas desde el array `PRODUCTOS` (fuente única) con el mismo diseño de card (carrusel de fotos, etiqueta, precio y "Agregar" funcionando por delegación en `carrito.js`); las fotos nuevas viven en `assets/image/catalogo_completo/` (`.jpg`/`.png`, ya **renombradas de `.webp` a `.jpg`** porque 19 de ellas eran JPEG y así se rompía la carga, §11-35). La sección **Nosotros** ("Nuestra Historia") ya usa su foto real `assets/image/historia/historia.png` (598x798, PNG, vertical) en `.about__img`, con `object-fit: cover` (rellena recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, `scale(1.06)`, sin salirse por el `overflow: hidden`); el degradado original se conserva como **respaldo** si la foto no carga. El bloque **Accesorios** del Lookbook ahora también tiene su **catálogo desplegable** (`catalogo.js`): su botón "Explorar" abre un panel con las **3 piezas nuevas** (Billetera $9.990, Bolso $19.990 y Cinturón $12.990, con fotos en `assets/image/accesorios/`), con el mismo diseño de card (carrusel, etiqueta, precio y "Agregar" por delegación en `carrito.js`). Por último, se añadió la sección **"Nueva Colección"** (`#nueva-coleccion`): una **marquesina infinita** (`marquesina.js`) con **6 conjuntos** (fotos en `assets/image/carrusel/`, 3 por conjunto = portada + 2 piezas, con las 12 extensiones `.webp` mal etiquetadas **renombradas a `.png`/`.jpg` sin recomprimir**), que se desplazan solas en bucle (scroll horizontal con `requestAnimationFrame`, controlado por
+`prefers-reduced-motion` en CSS, listeners `scroll` passive y AGENTS.md sincronizado). Además, **carrito y métodos de pago con validación**: drawer lateral (Carrito → Pago → Confirmación), totales con **IVA 19% sumado**, tarjeta con validación Luhn, vencimiento MM/AA no vencida, CVV 3–4 dígitos, vista previa de la tarjeta, spinner de simulación y animación de éxito con anime.js. **El sitio es una sola página** (`index.html`) con todas las secciones una debajo de otra y scroll continuo (navegación por anclas con enlace activo por scroll); además hay **4 páginas sueltas de respaldo** (`destacados.html`, `coleccion.html`, `nueva-coleccion.html`, `nosotros.html`) que muestran una sección cada una, para la rúbrica de "varios .html" (§6, §8-17, §11-55). Sin backend y con acceso por HTTP. **La foto del hero se sirve optimizada** (`<picture>` con AVIF 960/1280/1920/2560 + JPEG de respaldo, `assets/image/hero/`, preload + `fetchpriority="high"` + LQIP inline; el original `STREETS.jpg` de 7,5 MB se conserva pero ya no se descarga, §11-62), con el velo oscuro en `.hero__bg::after` y el degradado como respaldo. El **header quedó transparente arriba** (deja ver el hero) y pasa a **oscuro + blur al hacer scroll** (`.scrolled`); se le quitó la foto propia y su velo `::before` para no duplicar la banda. El **producto 1 (Polera Oversize BLACK), el producto 2 (Hoodie "Barrio Sur"), el producto 3 (Poleron "Mapuche"), el producto 4 (Polera "Puerto") y el producto 5 (Polera Oversize "Valparaíso")** tienen **2 fotos reales cada uno con carrusel** (`carrusel.js`: fotos estáticas, cambio **solo manual con las flechas**, sin auto-avance), y su **miniatura en el carrito muestra la foto real**. En **Destacados**, las 5 cards viven en un **carrusel apilado (stacked)** (`destacados.js`): la activa va al centro al frente (con sombra pronunciada), las adyacentes y exteriores quedan por detrás (más chicas y atenuadas), y se navega con flechas, puntos, clic en card lateral, teclado y **swipe táctil con el dedo** (finito, sin autoplay). El **bloque Catálogo** ya usa su foto real (`assets/image/otoño-invierno/trebol-barroco.jpg`) en el bloque grande del Lookbook: va con `object-fit: cover` y **zoom contenido** (la imagen crece **dentro** del bloque, sin salirse), conservando su proporción apaisada con `aspect-ratio: 1024/443`; el texto va superpuesto al pie en todas las vistas. El **Lookbook quedó con 2 bloques**: se **eliminó el bloque Footwear** (no se vende calzado) y **Accesorios** ahora va **lado a lado** con la foto en tablet/desktop (`3fr 2fr`, foto a la izquierda) y **apilado** en móvil, con su botón **"Explorar"**. El bloque **Accesorios** usa una foto real **vertical** (`assets/image/nuestra_historia/1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png`, 598x798) con `object-fit: cover` (rellena recortando) y un **sombreado** (velo `::after`) para que el texto se lea. Además, **scroll suave con Lenis** (`scroll.js`): inercia en el desplazamiento con la rueda, enlaces de ancla que usan `lenis.scrollTo` y pausa automática al abrir el menú/drawer (`body.no-scroll`). Por último, **catálogo desplegable** (`catalogo.js`): el botón "Explorar" abre/cierra un panel bajo el Lookbook con **todas las prendas** (las 5 de Destacados + 7 nuevas: Polera Rosada, Polera Azul, Hoodie Negro, Perfect hoodie negro, Conjunto Mezclilla Azul, Pantalón Mezclilla Azul y Polera con Diseño Azul), renderizadas desde el array `PRODUCTOS` (fuente única) con el mismo diseño de card (carrusel de fotos, etiqueta, precio y "Agregar" funcionando por delegación en `carrito.js`); las fotos nuevas viven en `assets/image/catalogo_completo/` (`.jpg`/`.png`, ya **renombradas de `.webp` a `.jpg`** porque 19 de ellas eran JPEG y así se rompía la carga, §11-35). La sección **Nosotros** ("Nuestra Historia") ya usa su foto real `assets/image/historia/historia.png` (598x798, PNG, vertical) en `.about__img`, con `object-fit: cover` (rellena recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, `scale(1.06)`, sin salirse por el `overflow: hidden`); el degradado original se conserva como **respaldo** si la foto no carga. El bloque **Accesorios** del Lookbook ahora también tiene su **catálogo desplegable** (`catalogo.js`): su botón "Explorar" abre un panel con las **3 piezas nuevas** (Billetera $9.990, Bolso $19.990 y Cinturón $12.990, con fotos en `assets/image/accesorios/`), con el mismo diseño de card (carrusel, etiqueta, precio y "Agregar" por delegación en `carrito.js`). Por último, se añadió la sección **"Nueva Colección"** (`#nueva-coleccion`): una **marquesina infinita** (`marquesina.js`) con **6 conjuntos** (fotos en `assets/image/carrusel/`, 3 por conjunto = portada + 2 piezas, con las 12 extensiones `.webp` mal etiquetadas **renombradas a `.png`/`.jpg` sin recomprimir**), que se desplazan solas en bucle (scroll horizontal con `requestAnimationFrame`, controlado por
 `marquesina.js`, con **dos flechas laterales** para saltar de producto en producto, pausa al
 hover/táctil) y, al pulsar la portada de una card, se abre un **modal flotante**
 (`modal-conjunto.js`, `#modal-conjunto`) con las **2 piezas que completan el conjunto**, sus
@@ -1136,6 +1176,13 @@ producto se retiró por decisión de diseño, §11-53).
 - [x] **Responsive en móvil**: se corrigió el desborde horizontal del bloque Catálogo del
       Lookbook (`min-width: 0` + `width: 100%`), que rompía la página por debajo de 768 px
       (§8-18, §11-60). Verificado a 320–430 px en las 5 páginas.
+- [x] **Swipe táctil en Destacados**: en el celular se pasa de card deslizando el dedo a los lados
+      (Pointer Events, umbral 40 px o flick de 18 px/260 ms, resistencia en los extremos,
+      snap-back de 250 ms y supresión del clic posterior al gesto). Además se amplió el área
+      táctil de los puntos y se corrigió el desborde lateral de ~37 px que dejaba arrastrar la
+      página (`overflow-x: clip` en `html`; §8-20, §11-63).
+- [ ] **Confirmar en el celular del usuario** que el swipe se siente bien (el headless solo prueba
+      PointerEvents sintéticos; no valida inercia ni tacto real).
 - [x] **Una sola copia publicada**: se evaluó un segundo repo (`streets2`) pero **se descartó**
       por decisión del usuario; queda solo `https://mareks2004.github.io/streets/` (§2, §11-60).
 - [ ] **Revisar los precios** de los 6 conjuntos de la marquesina y sus 12 piezas (orientativos,
@@ -1198,6 +1245,22 @@ producto se retiró por decisión de diseño, §11-53).
   servidor Python local y **beacons** (`new Image().src = 'http://127.0.0.1:PUERTO/_log?d=...'`)
   para volcar mediciones (`getComputedStyle`, `getBoundingClientRect`) a un archivo de log,
   ya que `console.*` **no** aparece en la salida de Firefox headless.
+- **Probar gestos táctiles sin celular (PointerEvent sintético):** el swipe de Destacados se
+  verificó despachando `pointerdown` / `pointermove` / `pointerup` con
+  `new PointerEvent(tipo, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX, clientY,
+  bubbles: true, cancelable: true })` sobre la card activa (down) y `window` (move/up), con
+  `await` entre pasos para simular la duración. Así se comprueba que cambia de card, que un
+  arrastre corto o vertical no cambia, que con `pointerType: 'mouse'` no pasa nada y que el clic
+  inmediato posterior queda anulado. **Ojo:** `--force-prefers-reduced-motion` no funcionó en este
+  Firefox; para simularlo se crea `user.js` en el perfil con `user_pref("ui.prefersReducedMotion", 1);`.
+- **Firefox headless se cierra antes de las pruebas asíncronas.** Si el test usa `setTimeout`/
+  `await` largos, el navegador termina al cargar la página y los beacons no llegan. Truco: añadir
+  al final del HTML de prueba un `<img src="/_slow.gif">` servido por un pequeño servidor Python
+  que duerme ~9 s antes de responder, para mantener la página viva mientras corren las mediciones.
+- **Medir el desborde lateral de verdad:** `document.documentElement.scrollWidth` debe ser igual a
+  `clientWidth`, y además `window.scrollTo(200, 0)` debe dejar `window.scrollX === 0`. Con
+  `body { overflow-x: hidden }` y `scrollWidth > clientWidth`, Firefox **sí** desplaza la página
+  (~37 px en Destacados); la solución es `overflow-x: clip` en `html` (§8-20, §11-63).
 - **Ojo con la caché:** al cambiar CSS/JS, usar perfil nuevo (`firefox -profile $(mktemp -d)`)
   y/o cache-busting (`style.css?v=2`).
 - **Limpieza:** no dejar archivos de prueba (`_t*.html`, `*.png`, logs, servidores). El
@@ -1869,6 +1932,38 @@ producto se retiró por decisión de diseño, §11-53).
     (`scrollWidth == clientWidth`). **Pendiente:** confirmar visualmente la nitidez en el celular
     del usuario y, tras el push, que GitHub Pages sirva los `.avif` con
     `content-type: image/avif` (`curl -I`); si no, el `<source>` cae solo al JPEG.
+
+63. **Swipe táctil en Destacados + arreglo del desborde lateral del carrusel apilado.**
+    El usuario pidió poder pasar de producto en el celular deslizando el dedo, porque en el
+    carrusel apilado no hay scroll horizontal nativo y solo quedaban los puntos (pequeños).
+    - `assets/js/destacados.js`: se añadió el bloque de **swipe** (§7.7). Pointer Events sobre
+      `.destacados__track` limitados a `pointerType` `touch`/`pen` (el mouse no cambia nada).
+      Decisión a 10 px (`|dx| > |dy| * 1.2` = horizontal; si no, se cancela y scrollea la página),
+      umbral de **40 px** o **flick** (≥18 px en <260 ms), resistencia `dx * .35` en la
+      primera/última card, feedback moviendo el track con `translateX` y snap-back de `.25s`
+      (instantáneo con `prefers-reduced-motion`) protegido por un contador `tokenSoltar`.
+      Además, un `click` en **fase de captura** se anula si ocurre <350 ms después de un swipe y
+      el objetivo está dentro del track, para que el gesto no pulse "Agregar", una talla o las
+      flechas de foto sin querer.
+    - `assets/css/style.css`: `touch-action: pan-y pinch-zoom` en
+      `.destacados__carrusel[data-listo="si"] .destacados__escena` (solo en el modo apilado; sin
+      JS sigue el scroll nativo). Los puntos conservan su tamaño visible de 8 px pero ganan un
+      `::before { inset: -14px -7px }` (~36 px de zona táctil), y en móvil
+      `.destacados__puntos { gap: 14px }` para que las zonas vecinas no se solapen.
+    - **Bug preexistente encontrado al medir:** la página se dejaba arrastrar **~37 px** a los
+      lados en el celular (`scrollWidth` 415 vs `clientWidth` 378 a 390 px). Causa: las cards
+      exteriores de Destacados (`data-pos="±2"`, `translateX(±56%)`) sobresalen del viewport a
+      propósito y `body { overflow-x: hidden }` **no las recortaba en Firefox**. Se añadió
+      **`overflow-x: clip` a `html`**, que recorta sin crear contenedor de scroll (el vertical y
+      Lenis siguen igual); el `hidden` del `body` queda de respaldo (§8-20).
+    **Verificado por HTTP** (Firefox headless + PointerEvents sintéticos, `index.html` y
+    `destacados.html`, 390 px): swipe izquierda 2→3 y derecha 3→2; arrastre corto y gesto vertical
+    no cambian; en la primera card el swipe a la derecha se queda en 0; el mouse no cambia de card;
+    el track queda sin `transform`/`transition` inline; el clic inmediato tras un swipe no marca la
+    talla (`aria-checked=false`) y a los 500 ms sí (`true`); `touch-action` computado
+    `pan-y pinch-zoom`; `scrollWidth == clientWidth == 378` y `scrollX == 0`; `scrollY` intacto;
+    con `prefers-reduced-motion` el swipe funciona y el retorno es instantáneo; sin errores JS en
+    las 5 páginas. **Pendiente:** que el usuario confirme la sensación real del dedo en su celular.
 
 ---
 

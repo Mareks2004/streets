@@ -39,6 +39,13 @@
 
 html {
     scroll-behavior: smooth;
+    /* Recorta el desborde lateral (las cards exteriores del carrusel apilado de
+       Destacados "asoman" fuera del viewport) sin crear un contenedor de scroll.
+       Con `hidden` en el body la página igual se dejaba arrastrar ~37 px a los
+       lados en el celular; `clip` no crea área desplazable y deja intacto el
+       scroll vertical (y Lenis). En navegadores sin `clip` queda el respaldo
+       `overflow-x: hidden` del body. */
+    overflow-x: clip;
 }
 
 body {
@@ -426,6 +433,12 @@ body.no-scroll { overflow: hidden; }
 .destacados__carrusel[data-listo="si"] .destacados__viewport {
     overflow: visible; /* deja ver las cards laterales que asoman fuera */
 }
+/* Swipe táctil: el navegador sigue haciendo el scroll vertical y el zoom de la
+   página, pero los gestos horizontales quedan para destacados.js (que mueve las
+   cards). Solo en el modo apilado: sin JS se usa el scroll nativo del viewport. */
+.destacados__carrusel[data-listo="si"] .destacados__escena {
+    touch-action: pan-y pinch-zoom;
+}
 .destacados__carrusel[data-listo="si"] .destacados__track {
     display: grid;
     place-items: center;      /* centra cada card en su celda */
@@ -528,6 +541,7 @@ body.no-scroll { overflow: hidden; }
     margin-top: 4px;
 }
 .destacados__punto {
+    position: relative; /* ancla del área táctil ampliada (::before) */
     width: 8px;
     height: 8px;
     padding: 0;
@@ -536,6 +550,15 @@ body.no-scroll { overflow: hidden; }
     background-color: rgba(255,255,255,.25);
     cursor: pointer;
     transition: width .25s ease, background-color .25s ease;
+}
+/* Zona táctil cómoda (~36 px de alto) sin agrandar el punto visible.
+   En móvil el `gap` sube a 14 px, así las zonas de dos puntos se tocan pero
+   no se solapan (7 px de extensión por lado). */
+.destacados__punto::before {
+    content: '';
+    position: absolute;
+    inset: -14px -7px;
+    border-radius: 50%;
 }
 .destacados__punto.is-activo {
     width: 24px;
@@ -557,6 +580,8 @@ body.no-scroll { overflow: hidden; }
 /* En táctil o pantallas angostas se navega con swipe + puntos */
 @media (hover: none), (max-width: 767px) {
     .destacados__flecha { display: none; }
+    /* Más separación para que las zonas táctiles de los puntos no se solapen */
+    .destacados__puntos { gap: 14px; }
 }
 
 .card {
