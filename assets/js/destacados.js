@@ -116,6 +116,11 @@ if (carrusel && track) {
     // no hacía nada y en el celular solo quedaban los puntos. Aquí se detecta
     // el gesto de deslizar y se cambia de card igual que con las flechas.
     // Solo responde a dedo/lápiz: con mouse (desktop) no cambia nada.
+    //
+    // Importante: se mueve SOLO la card activa (la que está bajo el dedo), no
+    // el track completo. Antes se desplazaba el track y, al soltar, el rebote
+    // del track y la recolocación del abanico ocurrían a la vez: las cards
+    // laterales parecían "seguir" al dedo mientras la arrastrada se frenaba.
     const reducirMovimiento = window.matchMedia('(prefers-reduced-motion: reduce)');
     const ahora = () => performance.now();
 
@@ -123,37 +128,41 @@ if (carrusel && track) {
     const UMBRAL_FLICK = 18; // px mínimos si el gesto es rápido...
     const FLICK_MS = 260;    // ...y dura menos que esto
     const DECISION = 10;     // px para decidir si el gesto es horizontal
+    const TOPE = .32;        // fracción del ancho de card que puede arrastrarse
 
     let gesto = null;        // arrastre en curso
-    let ultimoSwipe = 0;     // para anular el clic que el navegador dispara tras el gesto
-    let tokenSoltar = 0;     // invalida limpiezas pendientes del track
+    let ultimoSwipe = -1000; // para anular el clic que el navegador dispara tras el gesto
+    let tokenVolver = 0;     // invalida limpiezas pendientes de la card
 
-    // Devuelve el track a su sitio. Con `animar = false` es instantáneo.
-    const soltarTrack = (animar) => {
-        const token = ++tokenSoltar;
+    // Devuelve la card a su sitio. Con `animar = false` es instantáneo; con
+    // `animar = true` usa un rebote corto (al cambiar de card NO se usa: ahí
+    // manda la transición CSS de 500 ms para acompañar al resto del abanico).
+    const volverCard = (card, animar) => {
+        const token = ++tokenVolver;
         if (!animar || reducirMovimiento.matches) {
-            track.style.transition = '';
-            track.style.transform = '';
+            card.style.transition = '';
+            card.style.transform = '';
             return;
         }
-        track.style.transition = 'transform .25s ease-out';
-        track.style.transform = 'translateX(0)';
+        card.style.transition = 'transform .25s ease-out';
+        card.style.transform = '';
         const limpiar = () => {
-            if (token !== tokenSoltar) return; // ya empezó otro arrastre
-            track.style.transition = '';
-            track.style.transform = '';
+            if (token !== tokenVolver) return; // ya empezó otro arrastre
+            card.style.transition = '';
         };
-        track.addEventListener('transitionend', limpiar, { once: true });
+        card.addEventListener('transitionend', limpiar, { once: true });
         setTimeout(limpiar, 400); // respaldo si transitionend no llega
     };
 
     track.addEventListener('pointerdown', (e) => {
         if (e.pointerType === 'mouse' || !e.isPrimary || gesto) return;
-        tokenSoltar++; // anula una limpieza pendiente del gesto anterior
-        track.style.transition = 'none';
-        track.style.transform = '';
+        const card = cards[indiceActual];
+        tokenVolver++; // anula una limpieza pendiente del gesto anterior
+        card.style.transition = 'none';
+        card.style.transform = '';
         gesto = {
             id: e.pointerId,
+            card,
             x0: e.clientX,
             y0: e.clientY,
             dx: 0,
@@ -174,38 +183,55 @@ if (carrusel && track) {
                 gesto.horizontal = true; // gesto horizontal: lo maneja el carrusel
             } else {
                 gesto.cancelado = true;  // gesto vertical: que scrollee la página
-                soltarTrack(false);
+                volverCard(gesto.card, false);
                 return;
             }
         }
 
+        // La card nunca se pasa de la distancia de un puesto (32 % de su ancho):
+        // así al soltar no tiene que "retroceder" hasta su nueva posición.
+        const tope = gesto.card.offsetWidth * TOPE;
+        let desplazamiento = Math.max(-tope, Math.min(tope, dx));
+
         // En la primera/última card el arrastre se resiste (no hay más)
-        let desplazamiento = dx;
         if ((indiceActual === 0 && dx > 0) ||
             (indiceActual === cards.length - 1 && dx < 0)) {
             desplazamiento *= .35;
         }
 
         gesto.dx = dx;
-        track.style.transform = `translateX(${desplazamiento}px)`;
+        gesto.card.style.transform = `translateX(${desplazamiento}px)`;
     }, { passive: true });
 
     const terminarGesto = (e, cancelado) => {
         if (!gesto || e.pointerId !== gesto.id) return;
-        const { horizontal, dx, inicio } = gesto;
+        const { card, horizontal, dx, inicio } = gesto;
         gesto = null;
 
         if (!horizontal || cancelado) {
-            soltarTrack(false);
+            volverCard(card, false);
             return;
         }
 
-        const rapido = ahora() - inicio < FLICK_MS && Math.abs(dx) > UMBRAL_FLICK;
-        const cambia = Math.abs(dx) >= UMBRAL || rapido;
+        // Solo se anula el clic si de verdad hubo arrastre (un toque con algo
+        // de temblor no debe dejar el botón "muerto").
+        if (Math.abs(dx) >= UMBRAL_FLICK) ultimoSwipe = ahora();
 
-        ultimoSwipe = ahora();
-        soltarTrack(true);
-        if (cambia) irA(indiceActual + (dx < 0 ? 1 : -1));
+        const destino = Math.max(0, Math.min(cards.length - 1,
+            indiceActual + (dx < 0 ? 1 : -1)));
+        const rapido = ahora() - inicio < FLICK_MS && Math.abs(dx) > UMBRAL_FLICK;
+        const cambia = destino !== indiceActual && (Math.abs(dx) >= UMBRAL || rapido);
+
+        if (cambia) {
+            // Se deja la transición CSS (500 ms) para que la card llegue a su
+            // nuevo puesto a la vez que el resto del abanico.
+            tokenVolver++;
+            card.style.transition = '';
+            card.style.transform = '';
+            irA(destino);
+        } else {
+            volverCard(card, true);
+        }
     };
 
     window.addEventListener('pointerup', (e) => terminarGesto(e, false));

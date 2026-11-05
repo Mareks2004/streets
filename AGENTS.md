@@ -604,15 +604,17 @@ genera el JS (`catalogo.js` / `modal-conjunto.js`); en Destacados va escrito en 
   lateral la trae al centro.
 - **Swipe táctil** (§7.7): se desliza el dedo a los lados para pasar de card (no hay scroll
   horizontal nativo en el modo apilado). El gesto lo maneja `destacados.js` con Pointer Events y
-  solo responde a dedo/lápiz (el mouse sigue con flechas/puntos/teclado). El track acompaña el
-  dedo y vuelve a su sitio con un snap-back de 250 ms. Con `prefers-reduced-motion` el cambio y
-  el retorno son instantáneos.
+  solo responde a dedo/lápiz (el mouse sigue con flechas/puntos/teclado). **Solo se mueve la card
+  activa** bajo el dedo: el resto del abanico queda quieto. Si el gesto no cambia de card, esta
+  vuelve con un snap-back de 250 ms; si cambia, la transición CSS de 500 ms la lleva a su nuevo
+  puesto a la vez que recoloca el abanico (igual que con las flechas). Con
+  `prefers-reduced-motion` el cambio y el retorno son instantáneos.
 - **Área táctil de los puntos:** el punto visible sigue midiendo 8 px, pero un `::before` con
   `inset: -14px -7px` da ~36 px de alto de zona pulsable; en móvil el `gap` de
   `.destacados__puntos` sube a 14 px para que dos zonas vecinas no se solapen.
 - **Finito**: en la primera/última card la flecha correspondiente queda `disabled` y el swipe
-  hacia ese lado se resiste (el track se mueve solo un 35 %). Arranca en la **3.ª card** para que
-  el abanico se vea completo.
+  hacia ese lado se resiste (la card se mueve solo un 35 % y no cambia). Arranca en la **3.ª card**
+  para que el abanico se vea completo.
 - Medidas: `--destacados-ancho: min(62vw, 380px)`, escena `max-width: 808px`. La foto de estas
   cards usa `aspect-ratio: 4 / 5`; el resto de `.card__img` sigue con 300 px.
 - **Fallback sin JS**: sin `data-listo` el `.destacados__track` sigue siendo un `flex` con
@@ -807,22 +809,28 @@ Colección/Lookbook → Nosotros → Footer → **Responsive** (`@media min-widt
 - **Flechas** (`← →`): cambian `indiceActual` ± 1. **Teclado:** `← →`, `Inicio`, `Fin`.
 - **Clic en una card lateral** la trae al centro (salvo que el clic sea en un botón o enlace).
 - **Swipe táctil** (Pointer Events, solo `pointerType` `touch`/`pen`; el mouse se ignora):
-  - `pointerdown` sobre el track inicia el gesto (solo el puntero primario y uno a la vez).
+  - `pointerdown` sobre el track inicia el gesto (solo el puntero primario y uno a la vez) y
+    guarda la **card activa** (`cards[indiceActual]`), que es la única que se va a mover.
   - A los **10 px** (`DECISION`) se decide: si `|dx| > |dy| * 1.2` es horizontal y lo maneja el
-    carrusel; si no, el gesto se cancela y la página scrollea normal (el CSS pone
-    `touch-action: pan-y pinch-zoom` en `.destacados__escena` para que el navegador no se quede
-    el gesto horizontal).
-  - Mientras se arrastra, el `.destacados__track` se traslada con `translateX(dx)` (solo se anima
-    su `opacity` con `cards-anim.js`, así que no choca). En la primera/última card el arrastre
-    hacia el lado imposible se multiplica por `.35` (resistencia).
+    carrusel; si no, el gesto se cancela, la card vuelve a su sitio y la página scrollea normal
+    (el CSS pone `touch-action: pan-y pinch-zoom` en `.destacados__escena` para que el navegador
+    no se quede el gesto horizontal).
+  - Mientras se arrastra se aplica `translateX` **solo a la card activa** (con `transition: none`),
+    **nunca al track**: las demás cards del abanico quedan quietas. El desplazamiento se limita a
+    `TOPE = .32` del `offsetWidth` de la card (un puesto), así nunca se pasa de su destino. En la
+    primera/última card el arrastre hacia el lado imposible se multiplica por `.35` (resistencia).
   - Al soltar (`pointerup`): cambia de card si el arrastre llegó a **40 px** (`UMBRAL`) o si fue un
-    **flick** (≥18 px en menos de 260 ms). `pointercancel` cancela el gesto.
-  - `soltarTrack()` devuelve el track a su sitio: `transform` a `0` con `.25s ease-out` y limpieza
-    del `style` inline (instantáneo con `prefers-reduced-motion`). Un contador `tokenSoltar`
-    invalida limpiezas pendientes si ya empezó otro gesto.
+    **flick** (≥18 px en menos de 260 ms) y hay card a ese lado (finito, sin bucle).
+    `pointercancel` cancela el gesto.
+  - **Si cambia:** se borran `transform`/`transition` inline de la card y se llama a `irA(destino)`;
+    la transición CSS de 500 ms lleva la card a su nuevo puesto a la vez que recoloca el abanico.
+  - **Si no cambia:** `volverCard(card, true)` devuelve la card con `.25s ease-out` y limpia el
+    `style` inline (instantáneo con `prefers-reduced-motion`). Un contador `tokenVolver` invalida
+    limpiezas pendientes si ya empezó otro gesto.
   - **Supresión del clic:** un `click` en fase de captura sobre `.destacados__carrusel` se anula si
-    ocurre dentro de los **350 ms** posteriores a un swipe y el objetivo está dentro del track,
-    para que el gesto no active sin querer "Agregar", una talla o las flechas de foto.
+    ocurre dentro de los **350 ms** posteriores a un swipe **y** el arrastre superó los 18 px
+    (`UMBRAL_FLICK`), con el objetivo dentro del track, para que el gesto no active sin querer
+    "Agregar", una talla o las flechas de foto. Un toque con temblor no anula el clic.
 - **Arranque:** `actualizar()` + `data-listo="si"`; arranca en la **3.ª card** (`indiceInicial = 2`)
   para que el abanico se vea completo.
 - **`prefers-reduced-motion`:** lo maneja la CSS (`transition: none` en `.destacados__track .card`);
@@ -1178,9 +1186,11 @@ producto se retiró por decisión de diseño, §11-53).
       (§8-18, §11-60). Verificado a 320–430 px en las 5 páginas.
 - [x] **Swipe táctil en Destacados**: en el celular se pasa de card deslizando el dedo a los lados
       (Pointer Events, umbral 40 px o flick de 18 px/260 ms, resistencia en los extremos,
-      snap-back de 250 ms y supresión del clic posterior al gesto). Además se amplió el área
-      táctil de los puntos y se corrigió el desborde lateral de ~37 px que dejaba arrastrar la
-      página (`overflow-x: clip` en `html`; §8-20, §11-63).
+      snap-back de 250 ms y supresión del clic posterior al gesto). **Solo se mueve la card activa**
+      (el resto del abanico queda quieto) y al cambiar de card la recoloca la misma transición que
+      las flechas (§11-64). Además se amplió el área táctil de los puntos y se corrigió el desborde
+      lateral de ~37 px que dejaba arrastrar la página (`overflow-x: clip` en `html`; §8-20,
+      §11-63).
 - [ ] **Confirmar en el celular del usuario** que el swipe se siente bien (el headless solo prueba
       PointerEvents sintéticos; no valida inercia ni tacto real).
 - [x] **Una sola copia publicada**: se evaluó un segundo repo (`streets2`) pero **se descartó**
@@ -1250,8 +1260,9 @@ producto se retiró por decisión de diseño, §11-53).
   `new PointerEvent(tipo, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX, clientY,
   bubbles: true, cancelable: true })` sobre la card activa (down) y `window` (move/up), con
   `await` entre pasos para simular la duración. Así se comprueba que cambia de card, que un
-  arrastre corto o vertical no cambia, que con `pointerType: 'mouse'` no pasa nada y que el clic
-  inmediato posterior queda anulado. **Ojo:** `--force-prefers-reduced-motion` no funcionó en este
+  arrastre corto o vertical no cambia, que con `pointerType: 'mouse'` no pasa nada, que **solo la
+  card activa recibe `transform` inline** (el track queda sin `transform`/`transition`) y que el
+  clic inmediato posterior queda anulado. **Ojo:** `--force-prefers-reduced-motion` no funcionó en este
   Firefox; para simularlo se crea `user.js` en el perfil con `user_pref("ui.prefersReducedMotion", 1);`.
 - **Firefox headless se cierra antes de las pruebas asíncronas.** Si el test usa `setTimeout`/
   `await` largos, el navegador termina al cargar la página y los beacons no llegan. Truco: añadir
@@ -1944,7 +1955,8 @@ producto se retiró por decisión de diseño, §11-53).
       (instantáneo con `prefers-reduced-motion`) protegido por un contador `tokenSoltar`.
       Además, un `click` en **fase de captura** se anula si ocurre <350 ms después de un swipe y
       el objetivo está dentro del track, para que el gesto no pulse "Agregar", una talla o las
-      flechas de foto sin querer.
+      flechas de foto sin querer. *(El feedback moviendo el track completo se sustituyó poco
+      después por mover solo la card activa: ver §64.)*
     - `assets/css/style.css`: `touch-action: pan-y pinch-zoom` en
       `.destacados__carrusel[data-listo="si"] .destacados__escena` (solo en el modo apilado; sin
       JS sigue el scroll nativo). Los puntos conservan su tamaño visible de 8 px pero ganan un
@@ -1964,6 +1976,40 @@ producto se retiró por decisión de diseño, §11-53).
     `pan-y pinch-zoom`; `scrollWidth == clientWidth == 378` y `scrollX == 0`; `scrollY` intacto;
     con `prefers-reduced-motion` el swipe funciona y el retorno es instantáneo; sin errores JS en
     las 5 páginas. **Pendiente:** que el usuario confirme la sensación real del dedo en su celular.
+
+64. **Corrección del swipe: se mueve solo la card activa (no el track).**
+    Al probarlo en el celular, el usuario notó un efecto raro: mientras deslizaba el dedo, **todas
+    las cards del abanico se movían en la misma dirección** que el gesto. Causa: el feedback
+    arrastraba el `.destacados__track` completo; al soltar, el snap-back del track (`.25s`) y la
+    recolocación del abanico (transición de `.5s`) ocurrían a la vez y se peleaban, y las cards
+    laterales parecían "seguir" al dedo mientras la arrastrada frenaba. Se reescribió el bloque de
+    swipe en `assets/js/destacados.js` (§7.7):
+    - En `pointerdown` se guarda la **card activa** (`cards[indiceActual]`) y se le pone
+      `transition: none`. En `pointermove` se aplica `translateX` **solo a esa card**, con el
+      desplazamiento limitado a `TOPE = .32` de su `offsetWidth` (un puesto) para que nunca se pase
+      de su destino; el track **nunca** recibe estilos inline, así que el resto del abanico queda
+      quieto durante el gesto.
+    - **Con cambio de card:** se borran `transform`/`transition` inline y se llama a `irA(destino)`,
+      de modo que la transición CSS de 500 ms lleva la card a su nuevo puesto a la vez que recoloca
+      el abanico (igual que con las flechas). Sin rebote intermedio.
+    - **Sin cambio:** `volverCard(card, true)` hace un snap-back corto de `.25s ease-out`
+      (instantáneo con `prefers-reduced-motion`) protegido por el contador `tokenVolver`.
+      `soltarTrack()`/`tokenSoltar` desaparecieron.
+    - **Supresión del clic más fina:** ahora `ultimoSwipe` solo se marca si el arrastre superó los
+      **18 px** (`UMBRAL_FLICK`), así un toque con algo de temblor no deja el botón "muerto"; el
+      clic se anula igual dentro de los 350 ms y solo si el objetivo está dentro del track.
+    **Verificado por HTTP** (Firefox headless + PointerEvents sintéticos, `index.html`, 390 px):
+    durante el arrastre la card activa tiene `translateX(-30px)`/`translateX(-70px)` inline, el
+    track queda sin `transform` y los `transform` computados de las demás cards **no cambian**
+    (`fanQuieta=true`); al soltar con 70 px cambia de card (2→3), la card queda sin estilos inline
+    y el abanico se recoloca (`data-pos` -3,-2,-1,0,1); un arrastre corto y lento (22 px) vuelve
+    con `.25s` sin cambiar de card y luego limpia el inline; el gesto vertical se cancela; el mouse
+    se ignora; en la primera card un arrastre de +100 px se resiste a ~27 px y no cambia; el clic
+    inmediato tras un swipe no marca la talla (`aria-checked=false`) y a los 500 ms sí (`true`); un
+    toque con 6 px de temblor sí marca la talla; `scrollWidth == clientWidth` (308/363/418 a
+    320/375/430 px) y `scrollX == 0` en las 5 páginas; con `prefers-reduced-motion` el swipe
+    funciona y el retorno es instantáneo; sin errores JS. **Pendiente:** confirmar la sensación real
+    del dedo en el celular del usuario.
 
 ---
 
