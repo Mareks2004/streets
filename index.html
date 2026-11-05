@@ -8,6 +8,17 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230a0a0a'/><text x='33' y='46' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='700' fill='%23ffffff' text-anchor='middle'>S</text><rect x='2' y='48' width='60' height='4' fill='%239a9a9a'/></svg>">
     <title>STREETS | Ropa Urbana Chilena</title>
 
+    <!-- Foto del hero: se precarga ANTES de que se parseen los CSS para que la
+         descarga arranque de inmediato (fetchpriority="high"). El `type="image/avif"`
+         hace que los navegadores sin AVIF ignoren el preload y usen el JPEG del <picture>.
+         El srcset/sizes debe coincidir EXACTO con el <source> del hero para no descargar dos veces. -->
+    <link rel="preload" as="image" type="image/avif" fetchpriority="high"
+          imagesrcset="assets/image/hero/streets-960.avif 960w,
+                       assets/image/hero/streets-1280.avif 1280w,
+                       assets/image/hero/streets-1920.avif 1920w,
+                       assets/image/hero/streets-2560.avif 2560w"
+          imagesizes="100vw">
+
     <!-- Tipografías -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,7 +65,22 @@
 
         <!-- ========== HERO ========== -->
         <section class="hero relative flex min-h-screen items-center overflow-hidden" id="inicio">
-            <div class="hero__bg"></div>
+            <!-- Fondo del hero: la foto va en un <img> real (no en un background de CSS)
+                 para que el navegador la priorice, elija el tamaño según la pantalla
+                 (srcset) y pueda precargarse desde el <head>. Los degradados y el
+                 placeholder borroso viven en .hero__bg (ver style.css). -->
+            <div class="hero__bg" aria-hidden="true">
+                <picture>
+                    <source type="image/avif" sizes="100vw"
+                            srcset="assets/image/hero/streets-960.avif 960w,
+                                    assets/image/hero/streets-1280.avif 1280w,
+                                    assets/image/hero/streets-1920.avif 1920w,
+                                    assets/image/hero/streets-2560.avif 2560w">
+                    <!-- Respaldo JPEG (navegadores sin AVIF): 1280 px, 132 KB -->
+                    <img class="hero__foto" src="assets/image/hero/streets-1280.jpg" alt=""
+                         width="1280" height="853" fetchpriority="high" decoding="async">
+                </picture>
+            </div>
             <div class="container hero__content text-center">
                 <p class="hero__subtitle">Nueva Temporada · Chile</p>
                 <h1 class="hero__title">STREETS</h1>

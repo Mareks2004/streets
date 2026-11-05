@@ -74,3 +74,18 @@ const resaltarSeccion = () => {
 
 window.addEventListener('scroll', resaltarSeccion, { passive: true });
 resaltarSeccion(); // Ejecutar al cargar: si la página recarga con scroll, la sección visible ya queda marcada
+
+/* ---------- Foto del hero: fundido al cargar ---------- */
+// La foto llega como <img> (con srcset, ver index.html). Mientras baja, el
+// placeholder LQIP de .hero__bg ya se ve. Al terminar, se añade `.is-cargada`
+// para un fundido de 300 ms (CSS). Si el navegador la tenía en caché,
+// `complete` ya es true y el fundido se aplica igual.
+const heroFoto = document.querySelector('.hero__foto');
+if (heroFoto) {
+    const mostrarHero = () => heroFoto.classList.add('is-cargada');
+    if (heroFoto.complete && heroFoto.naturalWidth > 0) {
+        mostrarHero();
+    } else {
+        heroFoto.addEventListener('load', mostrarHero, { once: true });
+    }
+}

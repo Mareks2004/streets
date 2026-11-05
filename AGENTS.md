@@ -99,7 +99,13 @@ streets/
     │   ├── tailwind.css           # GENERADO por Tailwind (se enlaza ANTES de style.css)
     │   └── style.css              # Estilos propios (componentes, animaciones, tokens)
     ├── image/
-    │   ├── STREETS.jpg              # Foto (4683x3122, 7,5 MB) → fondo del HERO (se usa ORIGINAL)
+    │   ├── STREETS.jpg              # Foto ORIGINAL del hero (4683x3122, 7,5 MB) — ya NO se sirve
+    │   ├── hero/                     # Derivados optimizados del hero (los que SÍ se sirven)
+    │   │   ├── streets-960.avif      # 960x640  · ~40 KB  (móvil)
+    │   │   ├── streets-1280.avif     # 1280x853 · ~70 KB  (móvil grande / tablet)
+    │   │   ├── streets-1920.avif     # 1920x1280 · ~148 KB (notebook)
+    │   │   ├── streets-2560.avif     # 2560x1707 · ~251 KB (monitor retina)
+    │   │   └── streets-1280.jpg      # Respaldo JPEG (navegadores sin AVIF) · ~132 KB
     │   ├── placeholder-producto.svg  # Placeholder SVG (ACTUALMENTE SIN USAR)
     │   ├── otoño-invierno/          # Foto de la campaña del Lookbook (JPEG, sin recomprimir)
     │   │   └── trebol-barroco.jpg   # Catálogo (1024x443)
@@ -214,10 +220,12 @@ streets/
   siendo **JPEG**: se **renombró a `.jpg` sin recomprimir** (mismos bytes). Se usa en el bloque
   grande del Lookbook con `object-fit: cover` (sin recompresión); el bloque conserva su
   proporción apaisada con `aspect-ratio: 1024/443`.
-- `STREETS.jpg` **sí se usa**: es el fondo del hero (`.hero__bg`, ver §6).
-  **No** se recalcule ni se recomprenda jamás (regla §5.5): se sirve tal cual y el navegador
-  la escala con `background-size: cover`. El **header no lleva foto** (es transparente arriba
-  a propósito, ver §6).
+- `STREETS.jpg` es el **original** de la foto del hero: se conserva en el repo pero **ya no se
+  sirve** (7,5 MB). Lo que se sirve son sus **derivados** de `assets/image/hero/`
+  (`streets-{960,1280,1920,2560}.avif` + `streets-1280.jpg` de respaldo), elegidos por `srcset`
+  y servidos con `object-fit: cover` (§6, §11-62). El original **no se recalcula ni se
+  recomprime**: los derivados son archivos nuevos (excepción a §5.5). El **header no lleva foto**
+  (es transparente arriba a propósito, ver §6).
 - `placeholder-producto.svg` existe pero **no se referencia en ningún archivo**.
 - `index.html` (la página única) carga **todos** los scripts al final del `<body>`:
   - `<script src="assets/js/main.js">` (clásico)
@@ -273,7 +281,10 @@ streets/
 2. **Rutas relativas** para todos los recursos (`assets/...`).
 3. **HTML semántico** y diseño **responsive mobile-first**.
 4. Mantener la coherencia visual **dark / moderna / urbana**.
-5. **NO modificar ni recomprimir imágenes** (si algún día se añaden fotos reales, se usan los archivos originales tal cual).
+5. **NO modificar ni recomprimir imágenes**: las fotos originales se usan tal cual. **Única
+   excepción (hero):** se añadieron **derivados** optimizados en `assets/image/hero/` (§6, §11-62)
+   porque servir el original de 7,5 MB hacía que la foto tardara muchos segundos en móvil. El
+   original `STREETS.jpg` **no se toca ni se borra**; los derivados son archivos nuevos.
 6. Estilos centralizados en `style.css`; la interactividad, en módulos JS pequeños y con nombre descriptivo en español.
 
 ---
@@ -300,7 +311,7 @@ Secciones, en orden:
 | Sección | id | Contenido destacado |
 |---|---|---|
 | Header | `#header` | **Transparente arriba** (deja ver el fondo del hero; **sin foto propia**, para no repetirla en una banda con otro recorte) y **oscuro + blur al hacer scroll** (`.scrolled`: `rgba(10,10,10,.85)` + `backdrop-filter: blur(12px)` + borde). Logo `STR<span>EETS</span>` (dos tonos), `<nav id="nav">` con 5 enlaces, botón carrito (`#cart-open` + badge `#cart-badge`) y botón hamburguesa (`#nav-toggle`). |
-| Hero | `#inicio` | **Fondo con la foto `assets/image/STREETS.jpg`** en `.hero__bg` (ver nota abajo), `.hero__subtitle`, **`h1.hero__title` = "STREETS"** con la fuente **Bahiana** (`--font-hero`), `.hero__text`, botones y `.hero__scroll`. |
+| Hero | `#inicio` | **Fondo con la foto optimizada del hero** (`<picture>` AVIF 960/1280/1920/2560 + JPEG de respaldo, ver §6), `.hero__subtitle`, **`h1.hero__title` = "STREETS"** con la fuente **Bahiana** (`--font-hero`), `.hero__text`, botones y `.hero__scroll`. |
 | Destacados | `#destacados` | **Carrusel apilado (stacked)** (`.destacados__carrusel`) con **5 `article.card`** en capas: la activa al centro (al frente, sombra pronunciada), las adyacentes y exteriores por detrás (más chicas y atenuadas). Flechas SVG circulares (`z-40`), puntos de paginación y transición `transform/opacity/filter` al cambiar (ver §6 y §7.7). Las cards **no** abren modal: solo muestran su carrusel de fotos y el botón "Agregar". |
 | Colección / Lookbook | `#coleccion` | `.lookbook` con **2 `.lookbook__item`**: el grande `--foto` (Catálogo) y **Accesorios `--img`**. Ambos usan foto real con `object-fit: cover` (rellenan recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, sin salirse). El grande conserva su **proporción apaisada** con `aspect-ratio: 1024/443` (marca la altura de la fila) y lleva **`width: 100%`** (con `min-width: 0` en `.lookbook__item`) para que **en móvil no desborde la columna** (§11-60); Accesorios usa una foto **vertical** con un **sombreado** (`::after`). En tablet/desktop van **lado a lado** (`3fr 2fr`, foto a la izquierda más ancha); en móvil quedan **apilados** (260 px). El `.lookbook__overlay` va **siempre** superpuesto al pie (`position: absolute`) sobre la foto, en todas las vistas. Ambos bloques llevan botón "Explorar". |
 | Nueva Colección | `#nueva-coleccion` | **Marquesina infinita** (`.marquesina__escena` → `.marquesina__viewport` → `.marquesina__track`): 6 `article.card` de conjuntos que se desplazan solas en bucle (scroll horizontal con `requestAnimationFrame`, controlado por `marquesina.js`). A los extremos hay **dos flechas** (`.marquesina__flecha`) para saltar de producto en producto. La portada de cada card es un `<button class="marquesina__abrir">` que abre el **modal de piezas** (`#modal-conjunto`) con las 2 prendas que completan el conjunto, sus precios y botones "Agregar". Ver subsección siguiente, §7.10 y §7.11. |
@@ -315,26 +326,59 @@ Secciones, en orden:
 "Hola STREETS 👋 Quiero hacer una consulta". Su `z-index` (90) queda por debajo del header (1000)
 y del drawer (1200), así que no tapa los paneles abiertos.
 
-### Fondo del hero (foto `assets/image/STREETS.jpg`)
+### Fondo del hero (`<picture>` + AVIF, ya **no** es `background-image`)
+```html
+<!-- index.html, <head>: arranca la descarga antes de parsear los CSS -->
+<link rel="preload" as="image" type="image/avif" fetchpriority="high"
+      imagesrcset="assets/image/hero/streets-960.avif 960w, … 1280w, … 1920w, … 2560w"
+      imagesizes="100vw">
+
+<!-- index.html, dentro de #inicio -->
+<div class="hero__bg" aria-hidden="true">
+    <picture>
+        <source type="image/avif" sizes="100vw" srcset="…960w, …1280w, …1920w, …2560w">
+        <img class="hero__foto" src="assets/image/hero/streets-1280.jpg" alt=""
+             width="1280" height="853" fetchpriority="high" decoding="async">
+    </picture>
+</div>
+```
 ```css
-.hero__bg {
+.hero__bg {                 /* degradados + LQIP; la foto NO va aquí */
     position: absolute; inset: 0;
     background:
-        linear-gradient(rgba(10,10,10,.65), rgba(10,10,10,.75)),   /* velo: legibilidad */
         radial-gradient(circle at 20% 30%, rgba(255,255,255,.06), transparent 45%),
         radial-gradient(circle at 80% 70%, rgba(255,255,255,.04), transparent 40%),
-        url('../image/STREETS.jpg'),                               /* foto ORIGINAL */
+        url("data:image/jpeg;base64,…"),                       /* LQIP 64 px, ~820 bytes */
         linear-gradient(160deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%); /* respaldo */
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
+    background-size: cover; background-position: center; background-repeat: no-repeat;
     z-index: -1;
 }
+.hero__foto { position: absolute; inset: 0; width: 100%; height: 100%;
+              object-fit: cover; object-position: center; z-index: 0; }
+.hero__bg::after {          /* velo oscuro ENCIMA de la foto */
+    content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(rgba(10,10,10,.65), rgba(10,10,10,.75));
+}
 ```
-- La foto (4683x3122, 7,6 MB) se sirve **original**; `cover` la recorta al tamaño del hero sin
-  recomprimir nada (regla §5.5).
-- **El orden de capas importa:** la **primera** de la lista va **encima** (velo → luces
-  urbanas → foto → degradado de respaldo si la imagen no carga).
+- **Por qué así (rendimiento):** el original `STREETS.jpg` pesa **7,5 MB** (4683x3122, JPEG q100).
+  Servido como `background-image` se descubría **después** de parsear los CSS y con prioridad
+  baja, así que en móvil la foto tardaba varios segundos. Ahora es un `<img>` con `srcset` que
+  el navegador elige por tamaño (**~40–251 KB**), con **preload** + `fetchpriority="high"` y un
+  **LQIP** de ~820 bytes que se ve al instante.
+- **Los derivados** viven en `assets/image/hero/` (AVIF 960/1280/1920/2560 + JPEG 1280 de
+  respaldo). Se generaron **sin tocar el original** (regla §5.5, excepción documentada):
+  `magick STREETS.jpg -resize Nx -strip -colorspace sRGB PNG24:tmp.png` +
+  `avifenc -s 4 -q 62 tmp.png streets-N.avif`. ⚠️ El encoder AVIF de ImageMagick saca archivos
+  corruptos en gris: hay que usar `avifenc` aparte.
+- **El `srcset`/`sizes` del preload debe coincidir EXACTO con el `<source>`**, o el navegador
+  descarga la imagen dos veces. El `type="image/avif"` hace que los navegadores sin AVIF ignoren
+  el preload y usen el JPEG del `<picture>`.
+- **Orden de capas:** el `<img>` pinta **encima** del `background` de `.hero__bg`, por eso el
+  velo oscuro va en `::after` (si estuviera en el `background`, la foto lo taparía). El LQIP y
+  las luces urbanas quedan debajo de la foto, como respaldo.
+- **Fundido:** `main.js` añade `.is-cargada` al `<img>` cuando termina de cargar →
+  `animation: hero-aparece .3s ease both`. La opacidad base es 1, así que si el JS fallara la
+  foto se ve igual (la animación solo suaviza el "pop"). Anulada en `prefers-reduced-motion`.
 - **El header NO lleva foto** a propósito: es transparente arriba para que se vea el hero
   completo, sin una "banda" con otro recorte de la misma imagen. Al hacer scroll, `main.js`
   añade `.header.scrolled` → `rgba(10,10,10,.85)` + `backdrop-filter: blur(12px)` + borde.
@@ -649,6 +693,9 @@ Colección/Lookbook → Nosotros → Footer → **Responsive** (`@media min-widt
 - **Enlace activo:** al hacer scroll, marca `.activo` en el `.nav__link` de la sección visible.
   También se ejecuta **una vez al cargar** (por si la página recarga con scroll).
 - Los dos listeners de `scroll` usan `{ passive: true }`.
+- **Foto del hero:** añade `.is-cargada` a `.hero__foto` cuando la imagen termina de cargar (o al
+  instante si ya estaba en caché, comprobando `complete && naturalWidth`), para el fundido de
+  300 ms del CSS (§6, §11-62). Si el `<img>` no existe (páginas de respaldo), no hace nada.
 - Al cruzar el breakpoint a desktop (`matchMedia('(min-width: 1024px)')`) se cierra el menú por si
   quedó abierto (evitaría que `body.no-scroll` deje la página sin scroll en desktop).
 
@@ -1047,7 +1094,7 @@ en el título, animación de entrada de los productos
 (`cards-anim.js`), arreglo de las etiquetas `.card__tag`, favicon SVG inline, **efecto zoom
 en los bloques del Lookbook** (`::before` con `scale(1.15)` al hover, salvo la foto) y un **pase de
 pulido** (menú móvil con bloqueo de scroll y `100dvh`, enlace activo sin desfase en desktop,
-`prefers-reduced-motion` en CSS, listeners `scroll` passive y AGENTS.md sincronizado). Además, **carrito y métodos de pago con validación**: drawer lateral (Carrito → Pago → Confirmación), totales con **IVA 19% sumado**, tarjeta con validación Luhn, vencimiento MM/AA no vencida, CVV 3–4 dígitos, vista previa de la tarjeta, spinner de simulación y animación de éxito con anime.js. **El sitio es una sola página** (`index.html`) con todas las secciones una debajo de otra y scroll continuo (navegación por anclas con enlace activo por scroll); además hay **4 páginas sueltas de respaldo** (`destacados.html`, `coleccion.html`, `nueva-coleccion.html`, `nosotros.html`) que muestran una sección cada una, para la rúbrica de "varios .html" (§6, §8-17, §11-55). Sin backend y con acceso por HTTP. **La foto `assets/image/STREETS.jpg` es el fondo del hero** (`.hero__bg`, original, `cover`, capas: velo oscuro → luces urbanas → foto → degradado de respaldo). El **header quedó transparente arriba** (deja ver el hero) y pasa a **oscuro + blur al hacer scroll** (`.scrolled`); se le quitó la foto propia y su velo `::before` para no duplicar la banda. El **producto 1 (Polera Oversize BLACK), el producto 2 (Hoodie "Barrio Sur"), el producto 3 (Poleron "Mapuche"), el producto 4 (Polera "Puerto") y el producto 5 (Polera Oversize "Valparaíso")** tienen **2 fotos reales cada uno con carrusel** (`carrusel.js`: fotos estáticas, cambio **solo manual con las flechas**, sin auto-avance), y su **miniatura en el carrito muestra la foto real**. En **Destacados**, las 5 cards viven en un **carrusel apilado (stacked)** (`destacados.js`): la activa va al centro al frente (con sombra pronunciada), las adyacentes y exteriores quedan por detrás (más chicas y atenuadas), y se navega con flechas, puntos, clic en card lateral y teclado (finito, sin autoplay). El **bloque Catálogo** ya usa su foto real (`assets/image/otoño-invierno/trebol-barroco.jpg`) en el bloque grande del Lookbook: va con `object-fit: cover` y **zoom contenido** (la imagen crece **dentro** del bloque, sin salirse), conservando su proporción apaisada con `aspect-ratio: 1024/443`; el texto va superpuesto al pie en todas las vistas. El **Lookbook quedó con 2 bloques**: se **eliminó el bloque Footwear** (no se vende calzado) y **Accesorios** ahora va **lado a lado** con la foto en tablet/desktop (`3fr 2fr`, foto a la izquierda) y **apilado** en móvil, con su botón **"Explorar"**. El bloque **Accesorios** usa una foto real **vertical** (`assets/image/nuestra_historia/1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png`, 598x798) con `object-fit: cover` (rellena recortando) y un **sombreado** (velo `::after`) para que el texto se lea. Además, **scroll suave con Lenis** (`scroll.js`): inercia en el desplazamiento con la rueda, enlaces de ancla que usan `lenis.scrollTo` y pausa automática al abrir el menú/drawer (`body.no-scroll`). Por último, **catálogo desplegable** (`catalogo.js`): el botón "Explorar" abre/cierra un panel bajo el Lookbook con **todas las prendas** (las 5 de Destacados + 7 nuevas: Polera Rosada, Polera Azul, Hoodie Negro, Perfect hoodie negro, Conjunto Mezclilla Azul, Pantalón Mezclilla Azul y Polera con Diseño Azul), renderizadas desde el array `PRODUCTOS` (fuente única) con el mismo diseño de card (carrusel de fotos, etiqueta, precio y "Agregar" funcionando por delegación en `carrito.js`); las fotos nuevas viven en `assets/image/catalogo_completo/` (`.jpg`/`.png`, ya **renombradas de `.webp` a `.jpg`** porque 19 de ellas eran JPEG y así se rompía la carga, §11-35). La sección **Nosotros** ("Nuestra Historia") ya usa su foto real `assets/image/historia/historia.png` (598x798, PNG, vertical) en `.about__img`, con `object-fit: cover` (rellena recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, `scale(1.06)`, sin salirse por el `overflow: hidden`); el degradado original se conserva como **respaldo** si la foto no carga. El bloque **Accesorios** del Lookbook ahora también tiene su **catálogo desplegable** (`catalogo.js`): su botón "Explorar" abre un panel con las **3 piezas nuevas** (Billetera $9.990, Bolso $19.990 y Cinturón $12.990, con fotos en `assets/image/accesorios/`), con el mismo diseño de card (carrusel, etiqueta, precio y "Agregar" por delegación en `carrito.js`). Por último, se añadió la sección **"Nueva Colección"** (`#nueva-coleccion`): una **marquesina infinita** (`marquesina.js`) con **6 conjuntos** (fotos en `assets/image/carrusel/`, 3 por conjunto = portada + 2 piezas, con las 12 extensiones `.webp` mal etiquetadas **renombradas a `.png`/`.jpg` sin recomprimir**), que se desplazan solas en bucle (scroll horizontal con `requestAnimationFrame`, controlado por
+`prefers-reduced-motion` en CSS, listeners `scroll` passive y AGENTS.md sincronizado). Además, **carrito y métodos de pago con validación**: drawer lateral (Carrito → Pago → Confirmación), totales con **IVA 19% sumado**, tarjeta con validación Luhn, vencimiento MM/AA no vencida, CVV 3–4 dígitos, vista previa de la tarjeta, spinner de simulación y animación de éxito con anime.js. **El sitio es una sola página** (`index.html`) con todas las secciones una debajo de otra y scroll continuo (navegación por anclas con enlace activo por scroll); además hay **4 páginas sueltas de respaldo** (`destacados.html`, `coleccion.html`, `nueva-coleccion.html`, `nosotros.html`) que muestran una sección cada una, para la rúbrica de "varios .html" (§6, §8-17, §11-55). Sin backend y con acceso por HTTP. **La foto del hero se sirve optimizada** (`<picture>` con AVIF 960/1280/1920/2560 + JPEG de respaldo, `assets/image/hero/`, preload + `fetchpriority="high"` + LQIP inline; el original `STREETS.jpg` de 7,5 MB se conserva pero ya no se descarga, §11-62), con el velo oscuro en `.hero__bg::after` y el degradado como respaldo. El **header quedó transparente arriba** (deja ver el hero) y pasa a **oscuro + blur al hacer scroll** (`.scrolled`); se le quitó la foto propia y su velo `::before` para no duplicar la banda. El **producto 1 (Polera Oversize BLACK), el producto 2 (Hoodie "Barrio Sur"), el producto 3 (Poleron "Mapuche"), el producto 4 (Polera "Puerto") y el producto 5 (Polera Oversize "Valparaíso")** tienen **2 fotos reales cada uno con carrusel** (`carrusel.js`: fotos estáticas, cambio **solo manual con las flechas**, sin auto-avance), y su **miniatura en el carrito muestra la foto real**. En **Destacados**, las 5 cards viven en un **carrusel apilado (stacked)** (`destacados.js`): la activa va al centro al frente (con sombra pronunciada), las adyacentes y exteriores quedan por detrás (más chicas y atenuadas), y se navega con flechas, puntos, clic en card lateral y teclado (finito, sin autoplay). El **bloque Catálogo** ya usa su foto real (`assets/image/otoño-invierno/trebol-barroco.jpg`) en el bloque grande del Lookbook: va con `object-fit: cover` y **zoom contenido** (la imagen crece **dentro** del bloque, sin salirse), conservando su proporción apaisada con `aspect-ratio: 1024/443`; el texto va superpuesto al pie en todas las vistas. El **Lookbook quedó con 2 bloques**: se **eliminó el bloque Footwear** (no se vende calzado) y **Accesorios** ahora va **lado a lado** con la foto en tablet/desktop (`3fr 2fr`, foto a la izquierda) y **apilado** en móvil, con su botón **"Explorar"**. El bloque **Accesorios** usa una foto real **vertical** (`assets/image/nuestra_historia/1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png`, 598x798) con `object-fit: cover` (rellena recortando) y un **sombreado** (velo `::after`) para que el texto se lea. Además, **scroll suave con Lenis** (`scroll.js`): inercia en el desplazamiento con la rueda, enlaces de ancla que usan `lenis.scrollTo` y pausa automática al abrir el menú/drawer (`body.no-scroll`). Por último, **catálogo desplegable** (`catalogo.js`): el botón "Explorar" abre/cierra un panel bajo el Lookbook con **todas las prendas** (las 5 de Destacados + 7 nuevas: Polera Rosada, Polera Azul, Hoodie Negro, Perfect hoodie negro, Conjunto Mezclilla Azul, Pantalón Mezclilla Azul y Polera con Diseño Azul), renderizadas desde el array `PRODUCTOS` (fuente única) con el mismo diseño de card (carrusel de fotos, etiqueta, precio y "Agregar" funcionando por delegación en `carrito.js`); las fotos nuevas viven en `assets/image/catalogo_completo/` (`.jpg`/`.png`, ya **renombradas de `.webp` a `.jpg`** porque 19 de ellas eran JPEG y así se rompía la carga, §11-35). La sección **Nosotros** ("Nuestra Historia") ya usa su foto real `assets/image/historia/historia.png` (598x798, PNG, vertical) en `.about__img`, con `object-fit: cover` (rellena recortando, sin deformarse) y **zoom sutil contenido** al hover (la imagen crece **dentro** del bloque, `scale(1.06)`, sin salirse por el `overflow: hidden`); el degradado original se conserva como **respaldo** si la foto no carga. El bloque **Accesorios** del Lookbook ahora también tiene su **catálogo desplegable** (`catalogo.js`): su botón "Explorar" abre un panel con las **3 piezas nuevas** (Billetera $9.990, Bolso $19.990 y Cinturón $12.990, con fotos en `assets/image/accesorios/`), con el mismo diseño de card (carrusel, etiqueta, precio y "Agregar" por delegación en `carrito.js`). Por último, se añadió la sección **"Nueva Colección"** (`#nueva-coleccion`): una **marquesina infinita** (`marquesina.js`) con **6 conjuntos** (fotos en `assets/image/carrusel/`, 3 por conjunto = portada + 2 piezas, con las 12 extensiones `.webp` mal etiquetadas **renombradas a `.png`/`.jpg` sin recomprimir**), que se desplazan solas en bucle (scroll horizontal con `requestAnimationFrame`, controlado por
 `marquesina.js`, con **dos flechas laterales** para saltar de producto en producto, pausa al
 hover/táctil) y, al pulsar la portada de una card, se abre un **modal flotante**
 (`modal-conjunto.js`, `#modal-conjunto`) con las **2 piezas que completan el conjunto**, sus
@@ -1074,6 +1121,11 @@ producto se retiró por decisión de diseño, §11-53).
 - [x] **Páginas sueltas de respaldo** (`destacados.html`, `coleccion.html`, `nueva-coleccion.html`
       y `nosotros.html`) para la rúbrica de "varios .html", manteniendo `index.html` como la única
       página real con scroll (§11-54/§11-55).
+- [x] **Carga del hero**: de 7,77 MB (JPEG original 4683×3122 como `background-image`) a
+      **~40–251 KB** según pantalla, con `<picture>` AVIF + preload + LQIP (§6, §11-62).
+- [ ] **Confirmar en el navegador del usuario** que la foto del hero se ve nítida en el celular
+      (el AVIF está a `-q 62`; si se ve con bandas, subir a `-q 68` y regenerar) y que GitHub Pages
+      sirve los `.avif` con `content-type: image/avif`.
 - [x] **Tallas en las prendas**: selector de píldoras obligatorio (sin preselección). Parte de
       arriba `XS, S, M, L, XL`; parte de abajo (pantalones/jeans) cintura `28, 30, 32, 34, 36, 38`;
       todo **unisex**. El carrito separa líneas por `id::talla` y muestra "Talla: …" (§7.12, §11-56).
@@ -1125,6 +1177,19 @@ producto se retiró por decisión de diseño, §11-53).
   # extrae src/href/data-img de los HTML y las fotos de los arrays de JS y prueba cada URL
   curl -s -o /dev/null -w "%{http_code} tailwind\n" http://127.0.0.1:8777/assets/css/tailwind.css
   ```
+- **Comprobar la foto del hero (que no se baje el original de 7,5 MB):** el `<img>` debe elegir
+  **un solo** `.avif` de `assets/image/hero/` según el ancho. Truco sin tocar el HTML: servir por
+  HTTP con `python3 -m http.server` y mirar qué archivo pide Firefox headless a cada tamaño:
+  ```bash
+  : > /tmp/http.log   # (redirige el log del servidor aquí)
+  firefox --headless --profile $(mktemp -d) --window-size=390,844 \
+    --screenshot /tmp/x.png "http://127.0.0.1:8777/index.html" >/dev/null 2>&1
+  grep -oE 'GET /assets/image/hero/[^ ]+' /tmp/http.log   # → streets-960.avif (y nada más)
+  ```
+  A 390 px → `streets-960.avif`; a 1366 px → `streets-1920.avif`; a 2560 px → `streets-2560.avif`.
+  Si aparecen **dos** archivos hero en la misma carga, el `imagesrcset` del preload no coincide con
+  el `srcset` del `<picture>` (doble descarga). Ojo: en Firefox, `img.naturalWidth` de una imagen
+  con `srcset` viene **corregido por densidad**, así que no sirve para comprobar el tamaño real.
 - **⚠️ Limitación conocida:** el motor de **anime.js se cuelga a veces en Firefox headless**
   (`Script terminated by timeout` en `computeDeltaTime`) y la animación no avanza. Eso **no**
   es un bug del proyecto: en un navegador normal funciona. Para verificar el *resultado
@@ -1768,6 +1833,43 @@ producto se retiró por decisión de diseño, §11-53).
     Queda **por confirmar con el usuario** que el conjunto sea chaqueta + pantalón (las etiquetas
     de los selectores) y revisar el aspecto de la card con dos selectores.
 
+62. **Hero: foto optimizada, `<picture>` responsive, preload y LQIP (arreglo de la carga lenta).**
+    El usuario reportó que la foto del hero (`STREETS.jpg`) "no cargaba instantánea" al entrar por
+    GitHub Pages, Live Server o el celular. **Causa real:** el archivo pesa **7,77 MB**
+    (4683×3122, JPEG calidad 100) y se servía como `background-image` de CSS, así que el navegador
+    lo descubría **después** de descargar y parsear `tailwind.css` + `style.css`, con prioridad
+    baja, y en móvil se bajaba los 4683 px completos para una pantalla de ~390 px (además de
+    decodificar 14,6 megapíxeles). Medido: 1,6 s en fibra, ~8 s en datos móviles a 8 Mbps.
+    **Solución (sin tocar el original, excepción a §5.5):**
+    - **Derivados nuevos** en `assets/image/hero/`: `streets-{960,1280,1920,2560}.avif`
+      (~40 / 70 / 148 / 251 KB) + `streets-1280.jpg` de respaldo (~132 KB). Generados con
+      `magick STREETS.jpg -resize Nx -strip -colorspace sRGB PNG24:tmp.png` +
+      `avifenc -s 4 -q 62 tmp.png streets-N.avif`. ⚠️ **El encoder AVIF de ImageMagick 7 produce
+      archivos corruptos en gris**: hay que usar `avifenc` (paquete `libavif`) aparte.
+      La foto es **en blanco y negro** (R=G=B en todo el original), por eso los derivados también.
+    - `index.html`: `<link rel="preload" as="image" type="image/avif" fetchpriority="high"
+      imagesrcset=… imagesizes="100vw">` en el `<head>` (antes de los CSS) y, dentro de
+      `.hero__bg`, un `<picture>` con `<source type="image/avif" sizes="100vw" srcset=…>` +
+      `<img class="hero__foto" src="…1280.jpg" fetchpriority="high" decoding="async">`.
+      El `srcset`/`sizes` del preload **coincide exacto** con el `<source>` para no descargar dos veces.
+    - `style.css`: `.hero__bg` perdió la `url()` de la foto y el velo; ahora lleva luces urbanas →
+      **LQIP** (JPEG 64 px en base64, ~820 bytes) → degradado de respaldo. Nuevos `.hero__foto`
+      (absoluta, `object-fit: cover`, `z-index: 0`), `.hero__bg::after` (velo oscuro **encima** de
+      la foto, `z-index: 1`, `pointer-events: none`) y `@keyframes hero-aparece` (fundido de 300 ms
+      con `.is-cargada`; opacidad base 1, así que si el JS falla la foto se ve igual). Anulado en
+      `prefers-reduced-motion`.
+    - `main.js`: bloque que añade `.is-cargada` al `.hero__foto` en `load` (o al instante si ya
+      venía de caché con `complete`).
+    **Verificado por HTTP** (Firefox headless, midiendo las peticiones del servidor y con beacons):
+    a 390 px pide **solo** `streets-960.avif`, a 1366 px `streets-1920.avif` y a 2560 px
+    `streets-2560.avif` (una sola petición por carga, sin doble descarga); el `<img>` llena el hero
+    (`363×812` y `1354×768`) con `object-fit: cover`; el LQIP está presente; el velo es
+    `linear-gradient(rgba(10,10,10,.65), rgba(10,10,10,.75))` con `z-index: 1` y
+    `pointer-events: none`; el fundido termina en opacidad 1; sin desborde horizontal
+    (`scrollWidth == clientWidth`). **Pendiente:** confirmar visualmente la nitidez en el celular
+    del usuario y, tras el push, que GitHub Pages sirva los `.avif` con
+    `content-type: image/avif` (`curl -I`); si no, el `<source>` cae solo al JPEG.
+
 ---
 
 ## 12. Reglas para agentes (resumen accionable)
@@ -1782,7 +1884,8 @@ producto se retiró por decisión de diseño, §11-53).
 3. Probar siempre por **HTTP**, nunca `file://`.
 4. Importar anime.js desde **`./vendor/anime.esm.min.js`**, no desde `'animejs'`.
 5. **No** tocar `vendor/anime.esm.min.js` (es la librería tal cual).
-6. **No** recomprimir ni modificar imágenes.
+6. **No** recomprimir ni modificar imágenes. Única excepción: los **derivados** del hero en
+   `assets/image/hero/` (§6, §11-62), que son archivos **nuevos**; el original no se toca.
 7. Escribir comentarios y textos en **español**, con rutas **relativas**.
 8. **No tocar** la copia de la raíz del home (§1.1) ni mezclar sus archivos/rutas con este proyecto.
 9. Antes de animar, releer §8 (gotchas) — ahí están los errores que ya nos costaron tiempo.

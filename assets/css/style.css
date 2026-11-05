@@ -234,28 +234,66 @@ body.no-scroll { overflow: hidden; }
 /* .hero: el layout (relative / min-h / flex / centrado / overflow) ahora son
    utilidades de Tailwind en el HTML (`relative flex min-h-screen items-center overflow-hidden`). */
 
-/* Fondo del hero: foto original + velo oscuro + luces urbanas.
-   El orden de capas importa: la PRIMERA de la lista va ENCIMA.
-   1) Velo oscuro → garantiza legibilidad del título y del texto.
-   2) Radiales → las "luces urbanas" que ya teníamos, ahora sobre la foto.
-   3) Foto ORIGINAL (assets/image/STREETS.jpg), sin recalcular ni recomprimir
-      (regla del proyecto, igual que el header). Al ser la MISMA URL que el
-      header, no hay descarga extra: viene de la caché.
-   4) Degradado base como RESPALDO por si la foto no carga (nunca queda blanco).
+/* Fondo del hero: foto en <img> (ver HTML) + velo oscuro + luces urbanas.
+   La foto NO va aquí como `background-image` a propósito: un <img> con
+   srcset/sizes se descarga antes, con prioridad alta y en el tamaño justo
+   de la pantalla (móvil ~70 KB en AVIF en vez de los 7,7 MB del original).
+   El orden de capas de este contenedor importa: la PRIMERA va ENCIMA.
+   1) Radiales → las "luces urbanas" que ya teníamos.
+   2) Placeholder LQIP (64 px de ancho, JPEG inline de ~820 bytes): se ve al
+      instante, borroso, mientras llega la foto buena. Sin petición extra.
+   3) Degradado base como RESPALDO por si la foto no carga (nunca queda blanco).
+   El velo oscuro va en el ::after (encima del <img>) para que oscurezca la foto.
    Sin `background-attachment: fixed` (da problemas en iOS/móviles). */
 .hero__bg {
     position: absolute;
     inset: 0;
     background:
-        linear-gradient(rgba(10,10,10,.65), rgba(10,10,10,.75)),
         radial-gradient(circle at 20% 30%, rgba(255,255,255,.06), transparent 45%),
         radial-gradient(circle at 80% 70%, rgba(255,255,255,.04), transparent 40%),
-        url('../image/STREETS.jpg'),
+        url("data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDABcQERQRDhcUEhQaGBcbIjklIh8fIkYyNSk5UkhXVVFIUE5bZoNvW2F8Yk5QcptzfIeLkpSSWG2grJ+OqoOPko3/wAALCAArAEABAREA/8QAGgAAAgMBAQAAAAAAAAAAAAAABQYAAQMEAv/EADMQAAIBAwIDBAcJAQAAAAAAAAECEQADEgQhBRMxBkGRoSIyUVJxgdEUFSQ0QmGCscHh/9oACAEBAAA/ABpHOdny3DST+1E+H2w3IuFSXN0Ag9w6x5zTJFXFSpQTtPq3s6IWEXa8ILd/XcUplYbr3UVWytuzbJAyuCW+EwB4Dzrs0d8Nyrlxwg52RJMAel9KZUZXQMjBlYSCOhFeqleHu27ZAe4qk9ATE0o9odf9t1gt2sTaskhXBnIkCTQoSU75G1EcTyiSxARSx+HQDxNeyraa1ZSRmpzJHtG9N2nUJp7aqIAUbVrUoJ2olNEjoYYkqY7x1pZuO2pd7lzqxrAyGmd6MWHx1C5Ti2xjy86u6QdU0+4Svz3o7wPFdBBAR8jkPaYG9EM0yxzXKJid4qrV23eXK04dZiV6UJ7T2y3D7bgxjcjxBFKORRSV7iKonNQ5iZ3oqfw1pdTdDFWBK49xOw+tZu2V1bi+qqn+v+0V4Gun+8NQhjIgYKPE/wCUeWxZVlZbaqUBCwOk9a0EAbQKU+0up5+qtrauh7SLMKT1kg0EusMoUiD1isxsKOcS/LW1/SEED+IrkJPLuCditd/BDhxYBdpJU/Cmus74mxcB6FTSNrBGq1AHvVwkel86tvWFf//Z"),
         linear-gradient(160deg, #0a0a0a 0%, #1a1a1a 50%, #0a0a0a 100%);
     background-size: cover;      /* aplica a todas las capas; los degradados cubren igual */
-    background-position: center; /* encuadre central de la foto */
+    background-position: center; /* encuadre central del LQIP */
     background-repeat: no-repeat;
     z-index: -1;
+}
+
+/* La foto del hero (assets/image/hero/streets-*.avif). Llena el bloque con
+   `cover` recortando lo que sobra, igual que hacía el background anterior. */
+.hero__foto {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    z-index: 0;
+}
+
+/* Fundido corto al terminar de cargar (main.js añade `.is-cargada`).
+   OJO: la opacidad base es 1, así que si el JS fallara la foto se ve igual;
+   la animación solo suaviza el "pop" de la imagen sobre el placeholder. */
+.hero__foto.is-cargada {
+    animation: hero-aparece .3s ease both;
+}
+
+@keyframes hero-aparece {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Velo oscuro: garantiza la legibilidad del título y del texto.
+   Va en un ::after porque tiene que quedar POR ENCIMA del <img>; si estuviera
+   en el `background` de .hero__bg, la foto lo taparía (el <img> pinta encima
+   del fondo de su contenedor). */
+.hero__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background: linear-gradient(rgba(10,10,10,.65), rgba(10,10,10,.75));
 }
 
 /* .hero__content: `text-center` ahora es utilidad de Tailwind en el HTML. */
@@ -1758,6 +1796,7 @@ body.no-scroll { overflow: hidden; }
     .lookbook__item--img:hover .lookbook__img { transform: none; }
     .about__foto { transition: none; } /* la foto de Nosotros sin zoom ni transición */
     .about__img:hover .about__foto { transform: none; }
+    .hero__foto.is-cargada { animation: none; } /* foto del hero: aparece sin fundido */
 
     /* Carrusel de producto: sin fundido (el cambio de foto es instantáneo;
        las flechas siguen funcionando) */
