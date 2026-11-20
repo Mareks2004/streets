@@ -1,0 +1,12 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Destacados from '../components/secciones/Destacados.astro';
+---
+
+<BaseLayout title="Destacados | STREETS" pagina="destacados">
+    <Destacados />
+    <script>
+        import '../scripts/carrusel.js';
+        import '../scripts/destacados.js';
+    </script>
+</BaseLayout>

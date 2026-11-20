@@ -1,0 +1,45 @@
+---
+/* Card de producto usada por las 5 prendas de Destacados.
+   Mantiene el mismo markup del sitio anterior (carrusel, etiqueta, talla y botón). */
+import { rutaImagen } from '../utils/rutas.js';
+const { producto } = Astro.props;
+const { id, nombre, etiqueta, precio, clase, aria, fotos } = producto;
+const portada = rutaImagen(fotos[0].ruta);
+const precioTexto = new Intl.NumberFormat('es-CL', {
+  style: 'currency',
+  currency: 'CLP',
+  maximumFractionDigits: 0,
+}).format(precio);
+---
+
+<article class="card">
+    <!-- Carrusel de 2 fotos: estáticas, cambian con las flechas -->
+    <div class={`card__img ${clase} card__carrusel`} data-carrusel role="group" aria-label={aria}>
+        {fotos.map((foto, i) => (
+            <img draggable="false" class={`card__foto${i === 0 ? ' is-activa' : ''}`}
+                 src={rutaImagen(foto.ruta)} alt={foto.alt} width="683" height="1024">
+        ))}
+        <button class="card__flecha card__flecha--prev" type="button" aria-label="Ver imagen anterior">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+                <path d="m15 18-6-6 6-6"/>
+            </svg>
+        </button>
+        <button class="card__flecha card__flecha--next" type="button" aria-label="Ver imagen siguiente">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true">
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
+        </button>
+    </div>
+    <div class="card__body">
+        <span class="card__tag">{etiqueta}</span>
+        <h3 class="card__title">{nombre}</h3>
+        <p class="card__price">{precioTexto}</p>
+        <div class="tallas" data-tallas data-talla-tipo="superior"></div>
+        <button class="btn btn--small" data-id={id} data-nombre={nombre}
+                data-precio={precio} data-img={portada}>Agregar</button>
+    </div>
+</article>

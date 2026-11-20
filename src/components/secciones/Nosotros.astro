@@ -1,0 +1,18 @@
+---
+import { rutaImagen } from '../../utils/rutas.js';
+---
+<section class="section about py-[90px]" id="nosotros">
+            <div class="container about__inner grid grid-cols-1 gap-10 md:grid-cols-2">
+                <div class="about__img">
+                    <img class="about__foto"
+                         src={rutaImagen('historia/historia.png')}
+                         alt="Nuestra Historia de STREETS"
+                         width="598" height="798" decoding="async">
+                </div>
+                <div class="about__text">
+                    <h2 class="section__title">Nuestra Historia</h2>
+                    <p>Nacidos en la calle, creados para dejar marca. No seguimos las tendencias de la industria, diseñamos la ropa que nosotros mismos queremos usar</p>
+                    <a href="#nosotros" class="btn btn--primary">Conócenos más</a>
+                </div>
+            </div>
+        </section>

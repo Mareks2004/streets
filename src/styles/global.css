@@ -1,3 +1,37 @@
+/* =========================================================
+   STREETS — estilos globales (Astro)
+   Tailwind v4 se integra con @tailwindcss/vite en astro.config.mjs.
+   Preflight DESACTIVADO: solo theme + utilities para no chocar con
+   los estilos propios. El reset del proyecto vive en @layer base.
+   ========================================================= */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Fuentes que Tailwind debe escanear (las cards las generan los JS). */
+@source "../pages/**/*.astro";
+@source "../components/**/*.astro";
+@source "../data/**/*.js";
+@source "../scripts/**/*.js";
+
+/* Tokens del proyecto (mismos valores que :root más abajo). */
+@theme {
+    --color-bg: #0a0a0a;
+    --color-surface: #141414;
+    --color-surface-2: #1a1a1a;
+    --color-texto: #f5f5f5;
+    --color-texto-suave: #9a9a9a;
+    --color-borde: #262626;
+    --color-acento: #ffffff;
+
+    --font-display: 'Anton', sans-serif;
+    --font-cuerpo: 'Inter', sans-serif;
+    --font-pixel: 'VT323', monospace;
+    --font-hero: 'Bahiana', 'VT323', cursive;
+}
+
 /*
    STREETS — Dark Moderno
    Mobile-first

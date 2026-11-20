@@ -1,0 +1,44 @@
+---
+/* Header compartido por las 5 rutas. En index.html los enlaces son anclas
+   (scroll continuo); en las páginas de respaldo apuntan a los archivos HTML. */
+const { anclas = true, activo = '' } = Astro.props;
+const enlaces = [
+  { id: 'inicio', texto: 'Inicio', archivo: 'index.html' },
+  { id: 'destacados', texto: 'Destacados', archivo: 'destacados.html' },
+  { id: 'coleccion', texto: 'Colección', archivo: 'coleccion.html' },
+  { id: 'nueva-coleccion', texto: 'Nueva Colección', archivo: 'nueva-coleccion.html' },
+  { id: 'nosotros', texto: 'Nosotros', archivo: 'nosotros.html' },
+];
+---
+
+<header class="header" id="header">
+    <div class="container header__inner flex items-center justify-between">
+        <a href={anclas ? '#inicio' : 'index.html'} class="logo">STR<span>EETS</span></a>
+
+        <nav class="nav" id="nav">
+            <ul class="nav__list flex flex-col gap-[26px] lg:flex-row lg:gap-[34px]">
+                {enlaces.map((enlace) => (
+                    <li>
+                        <a href={anclas ? `#${enlace.id}` : enlace.archivo}
+                           class:list={['nav__link', activo === enlace.id && 'activo']}
+                           aria-current={activo === enlace.id ? 'page' : undefined}>{enlace.texto}</a>
+                    </li>
+                ))}
+            </ul>
+        </nav>
+
+        <div class="header__actions flex items-center gap-[18px]">
+            <!-- Icono del carrito: abre el drawer (#drawer) y muestra el contador de unidades -->
+            <button class="header__cart" id="cart-open" aria-label="Abrir carrito" aria-expanded="false" aria-controls="drawer">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                <span class="cart-badge" id="cart-badge" hidden>0</span>
+            </button>
+            <!-- Botón hamburguesa -->
+            <button class="nav__toggle" id="nav-toggle" aria-label="Abrir menú" aria-expanded="false">
+                <span class="nav__bar"></span>
+                <span class="nav__bar"></span>
+                <span class="nav__bar"></span>
+            </button>
+        </div>
+    </div>
+</header>

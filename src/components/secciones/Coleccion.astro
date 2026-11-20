@@ -1,0 +1,51 @@
+---
+import { rutaImagen } from '../../utils/rutas.js';
+---
+<section class="section collection py-[90px]" id="coleccion">
+            <div class="container">
+                <div class="section__head text-center mb-[50px]">
+                    <h2 class="section__title">Colección Lookbook</h2>
+                </div>
+
+                <div class="lookbook grid grid-cols-1 gap-[18px] md:grid-cols-[3fr_2fr]">
+                    <div class="lookbook__item lookbook__item--big lookbook__item--foto">
+                        <img class="lookbook__foto"
+                             src={rutaImagen('otoño-invierno/trebol-barroco.jpg')}
+                             alt="Catálogo de STREETS"
+                             width="1024" height="443"
+                             decoding="async">
+                        <div class="lookbook__overlay">
+                            <h3>Catálogo</h3>
+                            <button type="button" class="btn btn--ghost" id="catalogo-toggle" aria-expanded="false" aria-controls="catalogo">Explorar</button>
+                        </div>
+                    </div>
+                    <div class="lookbook__item lookbook__item--img">
+                        <img class="lookbook__img"
+                             src={rutaImagen('nuestra_historia/1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png')}
+                             alt="Accesorios de STREETS"
+                             width="598" height="798"
+                             decoding="async">
+                        <div class="lookbook__overlay">
+                            <h3>Accesorios</h3>
+                            <button type="button" class="btn btn--ghost" id="accesorios-toggle" aria-expanded="false" aria-controls="accesorios-catalogo">Explorar</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Catálogo desplegable: se abre/cierra con el botón "Explorar" de Catálogo.
+                     Lo puebla catalogo.js con todas las prendas (destacadas + nuevas). -->
+                <div class="catalogo" id="catalogo" aria-hidden="true" inert>
+                    <div class="catalogo__inner">
+                        <div class="catalogo__grid grid grid-cols-2 gap-[18px] md:grid-cols-3 lg:grid-cols-4" id="catalogo-grid"><!-- Lo renderiza catalogo.js --></div>
+                    </div>
+                </div>
+
+                <!-- Catálogo desplegable de Accesorios: se abre/cierra con el botón "Explorar" de Accesorios.
+                     Lo puebla catalogo.js con las 3 piezas de assets/image/accesorios/. -->
+                <div class="catalogo" id="accesorios-catalogo" aria-hidden="true" inert>
+                    <div class="catalogo__inner">
+                        <div class="catalogo__grid grid grid-cols-2 gap-[18px] md:grid-cols-3 lg:grid-cols-4" id="accesorios-grid"><!-- Lo renderiza catalogo.js --></div>
+                    </div>
+                </div>
+            </div>
+        </section>

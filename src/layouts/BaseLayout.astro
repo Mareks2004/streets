@@ -1,0 +1,60 @@
+---
+/* Layout base: cabeza, componentes compartidos y scripts comunes.
+   Los scripts específicos de cada sección los importa cada página. */
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import CartDrawer from '../components/CartDrawer.astro';
+import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import { srcsetHero } from '../utils/rutas.js';
+
+const { title, descripcion = 'STREETS - Ropa urbana chilena. Poleras, hoodies y más con identidad local.', pagina = 'index' } = Astro.props;
+---
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content={descripcion}>
+    <!-- Favicon: SVG inline (letra S bicolor), sin archivos extra -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%230a0a0a'/><text x='33' y='46' font-family='Arial,Helvetica,sans-serif' font-size='38' font-weight='700' fill='%23ffffff' text-anchor='middle'>S</text><rect x='2' y='48' width='60' height='4' fill='%239a9a9a'/></svg>">
+    <title>{title}</title>
+
+    <!-- Foto del hero: preload ANTES de los CSS, solo en la página que tiene hero.
+         El srcset coincide exacto con el <source> del componente Hero para no
+         descargar dos veces la imagen (AGENTS.md §6). -->
+    {pagina === 'index' && (
+        <link rel="preload" as="image" type="image/avif" fetchpriority="high"
+              imagesrcset={srcsetHero} imagesizes="100vw">
+    )}
+
+    <!-- Tipografías -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Bahiana&family=Inter:wght@300;400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+</head>
+<body>
+    <Header anclas={pagina === 'index'} activo={pagina === 'index' ? '' : pagina} />
+
+    <main>
+        <slot />
+    </main>
+
+    <Footer />
+    <CartDrawer />
+
+    <!-- Scripts comunes a las 5 rutas (Astro los empaqueta como módulos) -->
+    <script>
+        import '../scripts/main.js';
+        import '../scripts/scroll.js';
+        import '../scripts/tallas.js';
+        import '../scripts/cards-anim.js';
+        import '../scripts/carrito.js';
+        import '../scripts/pago.js';
+    </script>
+
+    <WhatsAppFloat />
+    <slot name="modal" />
+</body>
+</html>

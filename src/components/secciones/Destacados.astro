@@ -1,0 +1,48 @@
+---
+import { DESTACADOS } from '../../data/destacados.js';
+import ProductoCard from '../ProductoCard.astro';
+---
+<section class="section featured py-[90px]" id="destacados">
+            <div class="container">
+                <div class="section__head text-center mb-7">
+                    <h2 class="section__title">Destacados</h2>
+                </div>
+
+                <div class="destacados__carrusel" role="region" aria-roledescription="carrusel"
+                     aria-label="Productos destacados">
+                    <div class="destacados__escena">
+                        <button class="destacados__flecha destacados__flecha--prev" type="button"
+                                aria-label="Producto anterior" disabled>
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true">
+                                <path d="m15 18-6-6 6-6"/>
+                            </svg>
+                        </button>
+
+                        <div class="destacados__viewport">
+                            <div class="destacados__track" id="destacados-track">
+                                <div class="destacados__espaciador" aria-hidden="true"></div>
+
+                                                                {DESTACADOS.map((producto) => (
+                                    <ProductoCard producto={producto} />
+                                ))}
+
+                                <div class="destacados__espaciador" aria-hidden="true"></div>
+                            </div>
+                        </div>
+
+                        <button class="destacados__flecha destacados__flecha--next" type="button"
+                                aria-label="Producto siguiente" disabled>
+                            <svg viewBox="0 0 24 24" width="24" height="24" fill="none"
+                                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                 stroke-linejoin="round" aria-hidden="true">
+                                <path d="m9 18 6-6-6-6"/>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="destacados__puntos" role="group" aria-label="Ir al producto"></div>
+                </div>
+            </div>
+        </section>

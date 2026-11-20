@@ -1,0 +1,35 @@
+<section class="section marquesina py-[90px]" id="nueva-coleccion">
+            <div class="container">
+                <div class="section__head text-center mb-[50px]">
+                    <h2 class="section__title">Nueva Colección</h2>
+                </div>
+            </div>
+
+            <!-- Carrusel infinito a ancho completo: las cards se desplazan solas en
+                 bucle (el movimiento lo controla marquesina.js con scroll + rAF) y
+                 se puede saltar de producto con las flechas laterales. -->
+            <div class="marquesina__escena" role="region" aria-roledescription="carrusel"
+                 aria-label="Nueva colección">
+                <button class="marquesina__flecha marquesina__flecha--prev" type="button"
+                        aria-label="Ver conjunto anterior" aria-controls="marquesina-track">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M15 18l-6-6 6-6"/>
+                    </svg>
+                </button>
+
+                <div class="marquesina__viewport">
+                    <div class="marquesina__track" id="marquesina-track">
+                        <!-- Lo renderiza marquesina.js: 6 cards + 2 copias (bucle infinito) -->
+                    </div>
+                </div>
+
+                <button class="marquesina__flecha marquesina__flecha--next" type="button"
+                        aria-label="Ver conjunto siguiente" aria-controls="marquesina-track">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                         stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M9 18l6-6-6-6"/>
+                    </svg>
+                </button>
+            </div>
+        </section>

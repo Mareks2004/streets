@@ -1,0 +1,28 @@
+---
+import { rutaImagen, srcsetHero } from '../../utils/rutas.js';
+---
+<section class="hero relative flex min-h-screen items-center overflow-hidden" id="inicio">
+            <!-- Fondo del hero: la foto va en un <img> real (no en un background de CSS)
+                 para que el navegador la priorice, elija el tamaño según la pantalla
+                 (srcset) y pueda precargarse desde el <head>. Los degradados y el
+                 placeholder borroso viven en .hero__bg (ver style.css). -->
+            <div class="hero__bg" aria-hidden="true">
+                <picture>
+                    <source type="image/avif" sizes="100vw"
+                            srcset={srcsetHero}>
+                    <!-- Respaldo JPEG (navegadores sin AVIF): 1280 px, 132 KB -->
+                    <img class="hero__foto" src={rutaImagen('hero/streets-1280.jpg')} alt=""
+                         width="1280" height="853" fetchpriority="high" decoding="async">
+                </picture>
+            </div>
+            <div class="container hero__content text-center">
+                <p class="hero__subtitle">Nueva Temporada · Chile</p>
+                <h1 class="hero__title">STREETS</h1>
+                <p class="hero__text">Identidad local, visión global. Comodidad que no pide permiso.</p>
+                <div class="hero__btns flex flex-wrap justify-center gap-[14px]">
+                    <a href="#destacados" class="btn btn--primary">Explorar el Drop</a>
+                    <a href="#coleccion" class="btn btn--ghost">Lookbook</a>
+                </div>
+            </div>
+            <div class="hero__scroll">Desliza ↓</div>
+        </section>

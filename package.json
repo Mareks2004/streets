@@ -2,13 +2,17 @@
   "name": "streets",
   "version": "1.0.0",
   "private": true,
-  "description": "STREETS — landing/tienda de ropa urbana. HTML/CSS/JS estático + Tailwind CSS (solo para el build del CSS).",
+  "type": "module",
+  "description": "STREETS — landing/tienda de ropa urbana. Astro (estático) + Tailwind CSS v4 + JS vanilla.",
   "scripts": {
-    "css:build": "tailwindcss -i ./assets/css/tailwind-entrada.css -o ./assets/css/tailwind.css --minify",
-    "css:watch": "tailwindcss -i ./assets/css/tailwind-entrada.css -o ./assets/css/tailwind.css --watch"
+    "dev": "astro dev",
+    "start": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "4.3.4",
-    "tailwindcss": "4.3.4"
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.4.13",
+    "tailwindcss": "^4.3.5"
   }
 }

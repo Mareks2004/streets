@@ -1,0 +1,22 @@
+<div class="modal-overlay" id="modal-overlay"></div>
+
+    <aside class="modal" id="modal-conjunto" role="dialog" aria-modal="true"
+           aria-labelledby="modal-titulo" aria-hidden="true" inert>
+        <div class="modal__inner">
+            <button class="modal__close" id="modal-close" type="button" aria-label="Cerrar">✕</button>
+
+            <p class="modal__eyebrow" id="modal-eyebrow">Conjunto completo</p>
+            <h2 class="modal__title" id="modal-titulo">Conjunto</h2>
+            <p class="modal__precio" id="modal-precio">$0</p>
+
+            <div class="modal__grid mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2" id="modal-piezas">
+                <!-- Lo renderiza modal-conjunto.js: 2 piezas con foto y precio -->
+            </div>
+
+            <button class="btn btn--primary btn--block modal__agregar" id="modal-agregar" type="button"
+                    data-id="" data-nombre="" data-precio="0" data-img=""
+                    data-tallas-todas data-etiqueta-pendiente="Elegir tallas"
+                    data-etiqueta-listo="Agregar el conjunto completo"
+                    disabled>Elegir tallas</button>
+        </div>
+    </aside>

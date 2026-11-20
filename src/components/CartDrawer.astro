@@ -1,0 +1,111 @@
+<div class="drawer-overlay" id="drawer-overlay"></div>
+
+    <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" aria-hidden="true" inert>
+        <header class="drawer__head">
+            <div>
+                <p class="drawer__eyebrow">STREETS · Checkout</p>
+                <h2 class="drawer__title" id="drawer-title">Tu Carrito</h2>
+            </div>
+            <button class="drawer__close" id="drawer-close" aria-label="Cerrar carrito">✕</button>
+        </header>
+
+        <!-- Pasos: 01 Carrito → 02 Pago → 03 Listo -->
+        <ol class="steps" id="steps">
+            <li class="steps__item is-active" data-paso="1"><span>01</span> Carrito</li>
+            <li class="steps__item" data-paso="2"><span>02</span> Pago</li>
+            <li class="steps__item" data-paso="3"><span>03</span> Listo</li>
+        </ol>
+
+        <!-- ===== PASO 1 — CARRITO ===== -->
+        <section class="drawer__view" id="view-carrito">
+            <ul class="cart-list" id="cart-list"><!-- Lo renderiza carrito.js --></ul>
+
+            <div class="cart-empty" id="cart-empty" hidden>
+                <p class="cart-empty__title">Tu carrito está vacío</p>
+                <p class="cart-empty__text">Agrega algo desde la sección Destacados y vuelve por aquí.</p>
+                <button class="btn btn--ghost btn--small" id="cart-empty-btn">Ver destacados</button>
+            </div>
+        </section>
+
+        <!-- Resumen de totales: va FUERA de la zona con scroll para quedarse fijo abajo -->
+        <footer class="cart-summary" id="cart-summary">
+            <div class="cart-summary__row"><span>Subtotal</span><strong id="sum-subtotal">$0</strong></div>
+            <div class="cart-summary__row cart-summary__row--soft"><span>IVA 19%</span><strong id="sum-iva">$0</strong></div>
+            <div class="cart-summary__row cart-summary__row--total"><span>Total</span><strong id="sum-total">$0</strong></div>
+            <button class="btn btn--primary btn--block" id="go-pay">Ir a pagar</button>
+        </footer>
+
+        <!-- ===== PASO 2 — PAGO ===== -->
+        <section class="drawer__view" id="view-pago" hidden>
+            <!-- Vista previa de la tarjeta: se actualiza mientras escribes -->
+            <div class="pay-card" aria-hidden="true">
+                <div class="pay-card__top">
+                    <span class="pay-card__chip"></span>
+                    <span class="pay-card__brand">STR<span>EETS</span></span>
+                </div>
+                <p class="pay-card__number" id="pv-numero">•••• •••• •••• ••••</p>
+                <div class="pay-card__foot">
+                    <div class="pay-card__block">
+                        <span class="pay-card__label">Titular</span>
+                        <p class="pay-card__value" id="pv-titular">NOMBRE APELLIDO</p>
+                    </div>
+                    <div class="pay-card__block">
+                        <span class="pay-card__label">Vence</span>
+                        <p class="pay-card__value" id="pv-vence">MM/AA</p>
+                    </div>
+                </div>
+            </div>
+
+            <form class="pay-form" id="pay-form" novalidate>
+                <div class="field" id="f-numero">
+                    <label class="field__label" for="pay-numero">Número de tarjeta</label>
+                    <input class="field__input" id="pay-numero" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="0000 0000 0000 0000">
+                    <span class="field__msg" id="e-numero"></span>
+                </div>
+
+                <div class="field" id="f-titular">
+                    <label class="field__label" for="pay-titular">Titular de la tarjeta</label>
+                    <input class="field__input" id="pay-titular" type="text" autocomplete="cc-name" maxlength="40" placeholder="COMO APARECE EN LA TARJETA">
+                    <span class="field__msg" id="e-titular"></span>
+                </div>
+
+                <div class="field-row">
+                    <div class="field" id="f-vence">
+                        <label class="field__label" for="pay-vence">Vencimiento</label>
+                        <input class="field__input" id="pay-vence" type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="5" placeholder="MM/AA">
+                        <span class="field__msg" id="e-vence"></span>
+                    </div>
+                    <div class="field" id="f-cvv">
+                        <label class="field__label" for="pay-cvv">CVV</label>
+                        <input class="field__input" id="pay-cvv" type="password" inputmode="numeric" autocomplete="cc-csc" maxlength="4" placeholder="***">
+                        <span class="field__msg" id="e-cvv"></span>
+                    </div>
+                </div>
+            </form>
+
+            <!-- Estado: procesando el pago (simulado) -->
+            <div class="pay-loading" id="pay-loading" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <p>Procesando el pago...</p>
+            </div>
+        </section>
+
+        <!-- ===== PASO 3 — CONFIRMACIÓN ===== -->
+        <section class="drawer__view drawer__view--center" id="view-done" hidden>
+            <div class="done">
+                <div class="done__icon" id="done-icon">✓</div>
+                <h3 class="done__title" id="done-title">¡Pedido confirmado!</h3>
+                <p class="done__order"><span>Orden</span><strong id="done-order">STR-2026-0042</strong></p>
+                <p class="done__text">Enviamos el comprobante a tu correo. El despacho se sigue desde la sección Nosotros.</p>
+                <button class="btn btn--primary btn--block" id="done-close">Seguir comprando</button>
+            </div>
+        </section>
+
+        <!-- Acciones del pago: fijas abajo (solo en el paso 2), igual que el resumen -->
+        <footer class="pay-actions" id="pay-actions" hidden>
+            <p class="pay-note">Demo universitaria · no se realiza ningún cobro real.</p>
+            <!-- form="pay-form" permite que el botón esté fuera del <form> y aún así lo envíe -->
+            <button type="submit" form="pay-form" class="btn btn--primary btn--block" id="pay-btn">Pagar</button>
+            <button type="button" class="btn btn--ghost btn--small btn--block" id="back-cart">← Volver al carrito</button>
+        </footer>
+    </aside>
