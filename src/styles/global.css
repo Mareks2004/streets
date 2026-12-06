@@ -110,7 +110,7 @@ button { font-family: inherit; cursor: pointer; }
     font-weight: 600;
     font-size: .95rem;
     letter-spacing: .5px;
-    transition: var(--transition);
+    transition: background-color var(--transition), color var(--transition), border-color var(--transition), transform var(--transition);
     border: 1px solid transparent;
 }
 
@@ -157,18 +157,19 @@ button { font-family: inherit; cursor: pointer; }
     width: 100%;
     z-index: 1000;
     padding-block: 18px;
-    transition: var(--transition);
+    transition: padding-block var(--transition), background-color var(--transition), border-color var(--transition);
     background-color: transparent;
     /* Arriba el header es TRANSPARENTE a propósito: deja ver el fondo del hero
        (que ya usa la foto STREETS.jpg con su propio velo oscuro). Así no se
        repite la imagen en una "banda" con otro recorte ni se nota la costura.
-       Al hacer scroll entra `.header.scrolled` con fondo oscuro + blur. */
+       Al hacer scroll entra `.header.scrolled` con fondo oscuro sólido al
+       90 %: el blur de 12 px era una capa costosa en cada frame del scroll
+       (§11-70). */
 }
 
 /* Estado al hacer scroll (lo activa JS) */
 .header.scrolled {
-    background-color: rgba(10,10,10,.85);
-    backdrop-filter: blur(12px);
+    background-color: rgba(10,10,10,.9); /* sin backdrop-filter: no repinta al scrollear */
     border-bottom: 1px solid var(--border);
     padding-block: 12px;
 }
@@ -195,7 +196,7 @@ button { font-family: inherit; cursor: pointer; }
     border: none;
     padding: 0;
     color: var(--text);
-    transition: var(--transition);
+    transition: color var(--transition);
 }
 .header__cart:hover { color: var(--white); }
 
@@ -231,7 +232,7 @@ button { font-family: inherit; cursor: pointer; }
     width: 24px;
     height: 2px;
     background-color: var(--text);
-    transition: var(--transition);
+    transition: transform var(--transition), opacity var(--transition);
 }
 /* Animación a X cuando está abierto */
 .nav__toggle.active .nav__bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
@@ -250,7 +251,7 @@ button { font-family: inherit; cursor: pointer; }
     background-color: var(--surface);
     border-left: 1px solid var(--border);
     padding: 100px 32px 32px;
-    transition: var(--transition);
+    transition: right var(--transition);
 }
 .nav.active { right: 0; }
 
@@ -263,7 +264,7 @@ body.no-scroll { overflow: hidden; }
     font-size: 1.15rem;
     font-weight: 500;
     color: var(--text-soft);
-    transition: var(--transition);
+    transition: color var(--transition), padding-left var(--transition);
     position: relative;
 }
 .nav__link:hover,
@@ -401,6 +402,30 @@ body.no-scroll { overflow: hidden; }
 
 .section__desc { color: var(--text-soft); }
 
+/* Pintado diferido (§11-70): el navegador NO renderiza estas secciones hasta
+   que se acercan al viewport. `contain-intrinsic-size: auto Xpx` usa X mientras
+   no se han pintado y recuerda su altura real después, para que el scroll no
+   dé saltos. Los valores vienen de medir el sitio a 390 / 768 / 1366 px.
+   NO se aplica a .marquesina: marquesina.js mide sus cards al iniciar y una
+   caja skipped daría paso/anchoSet equivocados. Tampoco a #destacados (tiene
+   animación de entrada observada con IntersectionObserver). */
+.collection,
+.tienda-api,
+.about { content-visibility: auto; }
+.collection { contain-intrinsic-size: 820px; contain-intrinsic-size: auto 820px; }
+.tienda-api { contain-intrinsic-size: 7300px; contain-intrinsic-size: auto 7300px; }
+.about { contain-intrinsic-size: 800px; contain-intrinsic-size: auto 800px; }
+@media (min-width: 768px) {
+    .collection { contain-intrinsic-size: 480px; contain-intrinsic-size: auto 480px; }
+    .tienda-api { contain-intrinsic-size: 3900px; contain-intrinsic-size: auto 3900px; }
+    .about { contain-intrinsic-size: 520px; contain-intrinsic-size: auto 520px; }
+}
+@media (min-width: 1024px) {
+    .collection { contain-intrinsic-size: 600px; contain-intrinsic-size: auto 600px; }
+    .tienda-api { contain-intrinsic-size: 2200px; contain-intrinsic-size: auto 2200px; }
+    .about { contain-intrinsic-size: 520px; contain-intrinsic-size: auto 520px; }
+}
+
 /* =========================================================
    DESTACADOS — Grid de productos
    ========================================================= */
@@ -492,7 +517,7 @@ body.no-scroll { overflow: hidden; }
     z-index: 30;
     opacity: 1;
     filter: brightness(1);
-    box-shadow: 0 25px 50px rgba(0,0,0,.6); /* sombra pronunciada para despegarla */
+    box-shadow: 0 18px 34px rgba(0,0,0,.55); /* despega la card sin sombra gigante (§11-70) */
 }
 
 /* Adyacentes (1 por lado): por detrás de la central */
@@ -545,8 +570,7 @@ body.no-scroll { overflow: hidden; }
     padding: 0;
     border: 1px solid rgba(255,255,255,.14);
     border-radius: 50%;
-    background-color: rgba(10,10,10,.55);
-    backdrop-filter: blur(6px);
+    background-color: rgba(10,10,10,.78); /* sólido: sin blur durante el scroll */
     color: var(--white);
     cursor: pointer;
     transition: opacity .2s ease, background-color .2s ease, border-color .2s ease;
@@ -624,12 +648,12 @@ body.no-scroll { overflow: hidden; }
     border: 1px solid var(--border);
     border-radius: var(--radius);
     overflow: hidden;
-    transition: var(--transition);
+    transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 .card:hover {
     transform: translateY(-6px);
     border-color: #3a3a3a;
-    box-shadow: 0 20px 40px rgba(0,0,0,.5);
+    box-shadow: 0 14px 28px rgba(0,0,0,.45); /* hover con sombra más ligera */
 }
 
 /* Placeholder de imagen del producto */
@@ -718,7 +742,7 @@ body.no-scroll { overflow: hidden; }
     position: absolute;
     top: 12px;
     left: 12px;
-    background-color: rgba(255,255,255,.1);
+    background-color: rgba(10,10,10,.72); /* reemplaza el blur: muchas etiquetas visibles al scroll */
     border: 1px solid var(--border);
     color: var(--text);
     font-size: .68rem;
@@ -726,7 +750,6 @@ body.no-scroll { overflow: hidden; }
     letter-spacing: 1px;
     padding: 5px 12px;
     border-radius: 50px;
-    backdrop-filter: blur(6px);
 }
 
 .card__body { padding: 18px; }
@@ -773,7 +796,7 @@ body.no-scroll { overflow: hidden; }
     font-weight: 600;
     letter-spacing: .5px;
     cursor: pointer;
-    transition: var(--transition);
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 .tallas__opcion:hover { border-color: var(--text-soft); color: var(--text); }
 .tallas__opcion.is-activa {
@@ -815,7 +838,7 @@ body.no-scroll { overflow: hidden; }
     border: 1px solid var(--border);
     display: flex;
     align-items: flex-end;
-    transition: var(--transition);
+    transition: border-color var(--transition);
 }
 
 /* Efecto ZOOM al pasar el cursor: el degradado vive en este ::before y es él
@@ -916,32 +939,8 @@ body.no-scroll { overflow: hidden; }
     margin-bottom: 12px;
 }
 
-/* =========================================================
-   COLECCIÓN — Catálogo desplegable
-   =========================================================
-   Se abre/cierra con el botón "Explorar" del bloque Catálogo.
-   - Colapsado con `grid-template-rows: 0fr` (el contenido vive en
-     .catalogo__inner con min-height: 0 y overflow: hidden), así la
-     transición anima hasta la altura real del contenido sin trucos
-     de max-height.
-   - `opacity` acompaña el despliegue para un fundido suave.
-   - `aria-hidden` + `inert` los gestiona catalogo.js (accesibilidad). */
-.catalogo {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    margin-top: 0;
-    transition: grid-template-rows .45s ease, opacity .35s ease, margin-top .45s ease;
-}
-.catalogo__inner {
-    overflow: hidden;
-    min-height: 0;
-}
-.catalogo.abierto {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    margin-top: 28px;
-}
+/* Los antiguos paneles desplegables del Lookbook (.catalogo / .catalogo__inner)
+   se eliminaron: los botones "Explorar" ahora llevan al Catálogo de la API. */
 
 /* Grilla de productos: la grilla (2 → 3 → 4 columnas) ahora son utilidades de
    Tailwind en el HTML (`grid grid-cols-2 gap-[18px] md:grid-cols-3 lg:grid-cols-4`). */
@@ -990,11 +989,10 @@ body.no-scroll { overflow: hidden; }
     padding: 0;
     border: 1px solid rgba(255,255,255,.18);
     border-radius: 50%;
-    background: rgba(10,10,10,.72);
-    backdrop-filter: blur(8px);
+    background: rgba(10,10,10,.85); /* sin blur: la marquesina se mueve sola */
     color: var(--white);
     cursor: pointer;
-    transition: var(--transition);
+    transition: background-color var(--transition), border-color var(--transition);
 }
 .marquesina__flecha--prev { left: 12px; }
 .marquesina__flecha--next { right: 12px; }
@@ -1073,14 +1071,17 @@ body.no-scroll { overflow: hidden; }
 }
 
 /* =========================================================
-   MODAL — Piezas de un conjunto (ventana flotante)
-   ========================================================= */
+   MODAL — Vista rápida única (producto / conjunto)
+   =========================================================
+   El fondo oscuro con blur, el ancho (w-[95%] max-w-4xl), la altura
+   (max-h-[90vh]), el scroll, el borde y el radio se piden con utilidades
+   de Tailwind en ModalProducto.astro. Aquí NO se repiten esas propiedades:
+   el CSS sin capa ganaría a las capas de Tailwind (§8). Solo quedan la
+   visibilidad/transición, los textos y los controles del contenido. */
 .modal-overlay {
     position: fixed;
     inset: 0;
     z-index: 1100; /* debajo del drawer (1200), encima del header (1000) */
-    background: rgba(0,0,0,.72);
-    backdrop-filter: blur(6px);
     opacity: 0;
     visibility: hidden;
     transition: opacity .3s ease, visibility .3s ease;
@@ -1097,7 +1098,6 @@ body.no-scroll { overflow: hidden; }
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
     opacity: 0;
     visibility: hidden;
     transform: translateY(12px);
@@ -1113,29 +1113,18 @@ body.no-scroll { overflow: hidden; }
 
 .modal__inner {
     position: relative;
-    width: 100%;
-    max-width: 900px;
-    max-height: 92dvh;
-    overflow-y: auto;
-    /* Sin barra de scroll visible: el contenido está acotado para que quepa;
-       si una pantalla muy baja lo necesita, se desplaza con rueda/touch igual. */
-    scrollbar-width: none;      /* Firefox */
-    padding: 24px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
+    /* Barra oculta: con rueda/touch se puede bajar si la pantalla es muy baja. */
+    scrollbar-width: none; /* Firefox */
     pointer-events: auto; /* el panel sí recibe clics */
 }
 .modal__inner::-webkit-scrollbar { display: none; } /* Chrome/Safari */
 
+/* El ✕ vive dentro del header sticky; por eso NO es absoluto. */
 .modal__close {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-    z-index: 2;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: 0 0 auto;
     width: 40px;
     height: 40px;
     padding: 0;
@@ -1145,7 +1134,7 @@ body.no-scroll { overflow: hidden; }
     color: var(--white);
     font-size: 1.1rem;
     cursor: pointer;
-    transition: var(--transition);
+    transition: background-color var(--transition), border-color var(--transition);
 }
 .modal__close:hover {
     background: #2a2a2a;
@@ -1161,45 +1150,54 @@ body.no-scroll { overflow: hidden; }
     text-transform: uppercase;
     letter-spacing: 2px;
     color: var(--text-soft);
-    margin-bottom: 8px;
 }
 .modal__title {
     font-family: var(--font-display);
-    font-size: 1.7rem;
+    font-size: clamp(1.4rem, 3vw, 1.9rem);
+    line-height: 1.15;
     letter-spacing: 1px;
     color: var(--white);
     margin-bottom: 4px;
-    padding-right: 48px; /* deja sitio al botón ✕ */
 }
 .modal__precio {
     font-size: 1.25rem;
     font-weight: 700;
     color: var(--white);
 }
-.modal__precio span {
-    font-size: .82rem;
-    font-weight: 400;
-    color: var(--text-soft);
-}
 
-/* Grilla de piezas: la grilla (1 → 2 columnas) ahora son utilidades de Tailwind
-   en el HTML (`mt-[18px] grid grid-cols-1 gap-4 sm:grid-cols-2`). */
-.modal__pieza {
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    overflow: hidden;
+/* Fotos del modal: el marco y object-contain son utilidades de Tailwind.
+   El objeto SIEMPRE se ve completo (sin recortes ni zoom). */
+.modal__foto img { display: block; }
+
+/* Tira de miniaturas (solo si la prenda tiene más de una foto). */
+.modal__miniatura {
+    display: block;
+    width: 64px;
+    height: 64px;
+    padding: 4px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 10px;
+    background: #161618;
+    cursor: pointer;
+    transition: border-color .2s ease, opacity .2s ease;
+    opacity: .7;
 }
-.modal__pieza img {
+.modal__miniatura img {
     display: block;
     width: 100%;
-    height: clamp(200px, 40dvh, 360px); /* acota la altura para que el modal quepa sin scroll */
-    object-fit: cover;
-    object-position: center;
+    height: 100%;
+    object-fit: contain;
 }
-.modal__pieza-info {
-    padding: 14px;
+.modal__miniatura:hover { opacity: 1; }
+.modal__miniatura.is-activa {
+    border-color: var(--white);
+    opacity: 1;
 }
+.modal__miniatura:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
+}
+
 .modal__pieza-info h4 {
     font-size: .95rem;
     margin-bottom: 4px;
@@ -1207,23 +1205,25 @@ body.no-scroll { overflow: hidden; }
 .modal__pieza-precio {
     color: var(--text-soft);
     font-weight: 700;
-    margin-bottom: 12px;
 }
 
-.modal__agregar {
-    margin-top: 18px;
+/* Botón-título de las cards: se parece al texto, pero es un botón accesible. */
+.card__abrir {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
 }
-
-/* Móvil (grilla en 1 columna): fotos algo más bajas para que quepan las dos */
-@media (max-width: 639px) {
-    .modal__pieza img {
-        height: clamp(160px, 26dvh, 240px);
-    }
+.card__abrir:focus-visible {
+    outline: 2px solid var(--white);
+    outline-offset: 2px;
 }
-
-@media (min-width: 640px) {
-    /* .modal__grid: la variante de 2 columnas ahora es `sm:grid-cols-2` (Tailwind). */
-}
+.card__img[data-modal-abrir] { cursor: pointer; }
 
 /* =========================================================
    NOSOTROS
@@ -1289,7 +1289,11 @@ body.no-scroll { overflow: hidden; }
     margin-bottom: 16px;
 }
 /* .footer__links ul: el layout (flex col / gap) ahora son utilidades de Tailwind. */
-.footer__links a { color: var(--text-soft); font-size: .92rem; transition: var(--transition); }
+.footer__links a {
+    color: var(--text-soft);
+    font-size: .92rem;
+    transition: color var(--transition), padding-left var(--transition);
+}
 .footer__links a:hover { color: var(--white); padding-left: 5px; }
 
 /* .footer__icons: el layout (flex / gap) ahora son utilidades de Tailwind (`flex gap-3`). */
@@ -1301,7 +1305,7 @@ body.no-scroll { overflow: hidden; }
     justify-content: center;
     border: 1px solid var(--border);
     border-radius: 50%;
-    transition: var(--transition);
+    transition: background-color var(--transition), border-color var(--transition);
 }
 .footer__icons img {
     width: 22px;
@@ -1324,7 +1328,7 @@ body.no-scroll { overflow: hidden; }
     height: 56px;
     border-radius: 50%;
     box-shadow: 0 8px 24px rgba(0,0,0,.35);
-    transition: var(--transition);
+    transition: transform var(--transition), box-shadow var(--transition);
 }
 .whatsapp-float img {
     width: 100%;
@@ -1419,7 +1423,7 @@ body.no-scroll { overflow: hidden; }
     color: var(--text);
     font-size: 1rem;
     line-height: 1;
-    transition: var(--transition);
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
 }
 .drawer__close:hover {
     background-color: var(--white);
@@ -1447,7 +1451,7 @@ body.no-scroll { overflow: hidden; }
     border: 1px solid var(--border);
     border-radius: 50px;
     padding: 7px 4px;
-    transition: var(--transition);
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
 }
 .steps__item span {
     font-family: var(--font-pixel);
@@ -1522,7 +1526,7 @@ body.no-scroll { overflow: hidden; }
     color: var(--text-soft);
     font-size: .95rem;
     line-height: 1;
-    transition: var(--transition);
+    transition: color var(--transition), transform var(--transition);
 }
 .cart-item__remove:hover { color: #ff6b6b; transform: rotate(90deg); }
 .cart-item__price { font-size: .8rem; color: var(--text-soft); }
@@ -1562,7 +1566,7 @@ body.no-scroll { overflow: hidden; }
     color: var(--text);
     font-size: .95rem;
     line-height: 1;
-    transition: var(--transition);
+    transition: background-color var(--transition), color var(--transition);
 }
 .qty__btn:hover { background-color: var(--white); color: #000; }
 .qty__num { min-width: 26px; text-align: center; font-size: .85rem; font-weight: 700; }
@@ -1696,7 +1700,7 @@ body.no-scroll { overflow: hidden; }
     font-family: var(--font-body);
     font-size: .95rem;
     letter-spacing: 1px;
-    transition: var(--transition);
+    transition: border-color var(--transition), background-color var(--transition), box-shadow var(--transition);
 }
 .field__input::placeholder { color: #5a5a5a; letter-spacing: 1.5px; }
 .field__input:focus {
@@ -1868,9 +1872,6 @@ body.no-scroll { overflow: hidden; }
     .destacados__punto { transition: none; }
     .destacados__flecha { transition: none; }
 
-    /* Catálogo: abrir/cerrar sin transición (aparece de golpe) */
-    .catalogo { transition: none; }
-
     /* Anula la entrada/salida del drawer y los giros de sus botones */
     .drawer,
     .drawer-overlay,
@@ -1891,12 +1892,134 @@ body.no-scroll { overflow: hidden; }
     .marquesina__card:hover .card__foto,
     .marquesina__abrir:focus-visible .card__foto { transform: none; }
 
-    /* Modal: sin transición de entrada/salida */
+    /* Modal: sin transición de entrada/salida ni de miniaturas */
     .modal,
     .modal-overlay,
-    .modal__close { transition: none; }
+    .modal__close,
+    .modal__miniatura { transition: none; }
     .modal { transform: none; }
 
     /* Selector de tallas: sin transición en las píldoras */
     .tallas__opcion { transition: none; }
+}
+
+/* =========================================================
+   TIENDA EN VIVO (productos de la API de TREINO)
+   =========================================================
+   Solo reglas nuevas: no se modifica ninguna regla anterior.
+   Las cards usan .card / .catalogo__grid, así que el aspecto es
+   el mismo que en el resto del sitio. */
+.tienda-api__barra {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+}
+.tienda-api__buscar { flex: 1 1 260px; min-width: 0; }
+.tienda-api__orden { flex: 0 1 200px; min-width: 0; }
+
+.tienda-api__barra input[type="search"],
+.tienda-api__barra select {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    background: var(--surface);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: .9rem;
+    outline: none;
+}
+.tienda-api__barra input[type="search"]::placeholder { color: var(--text-soft); }
+.tienda-api__barra input[type="search"]:focus-visible,
+.tienda-api__barra select:focus-visible { border-color: var(--white); }
+
+/* Etiqueta visible solo para lectores de pantalla */
+.tienda-api__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+.tienda-api__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+.tienda-api__chip {
+    padding: 8px 16px;
+    border: 1px solid var(--border);
+    border-radius: 50px;
+    background: transparent;
+    color: var(--text-soft);
+    font-family: var(--font-body);
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+.tienda-api__chip:hover { border-color: var(--text-soft); color: var(--text); }
+.tienda-api__chip.is-activo {
+    background: var(--white);
+    color: #000;
+    border-color: var(--white);
+}
+.tienda-api__chip:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+
+.tienda-api__estado {
+    min-height: 1.2em;
+    color: var(--text-soft);
+    font-size: .85rem;
+    margin-bottom: 4px;
+}
+.tienda-api__estado.is-error { color: #ff8a8a; }
+.tienda-api__contador {
+    color: var(--text-soft);
+    font-size: .8rem;
+    margin-bottom: 18px;
+}
+/* Reserva de altura mientras llegan los productos: evita un salto de layout. */
+.tienda-api__grid { min-height: 420px; }
+/* Solo las cards de la API se omiten fuera de pantalla; 534 px es la altura
+   medida de una card con talla. Destacados y marquesina siguen igual. */
+.tienda-api__grid > .card {
+    content-visibility: auto;
+    contain-intrinsic-size: 534px;
+    contain-intrinsic-size: auto 534px;
+}
+/* Paginación progresiva: el botón se oculta cuando ya se muestran todos. */
+.tienda-api__mas {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
+}
+.tienda-api__mas .btn[hidden] { display: none; }
+.tienda-api__vacio {
+    grid-column: 1 / -1;
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+    padding: 30px;
+    text-align: center;
+    color: var(--text-soft);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+}
+
+@media (max-width: 767px) {
+    .tienda-api__buscar,
+    .tienda-api__orden { flex: 1 1 100%; }
+    .tienda-api__barra .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tienda-api__chip { transition: none; }
 }

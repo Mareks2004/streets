@@ -1,10 +1,20 @@
 ---
 /* Card de producto usada por las 5 prendas de Destacados.
-   Mantiene el mismo markup del sitio anterior (carrusel, etiqueta, talla y botón). */
+   Mantiene el mismo markup del sitio anterior (carrusel, etiqueta, talla y botón).
+   El atributo data-modal-producto viaja en el <article> para que modal-producto.js
+   pueda abrir la vista rápida sin importar este archivo ni los datos desde JS. */
 import { rutaImagen } from '../utils/rutas.js';
 const { producto } = Astro.props;
 const { id, nombre, etiqueta, precio, clase, aria, fotos } = producto;
 const portada = rutaImagen(fotos[0].ruta);
+const datosModal = JSON.stringify({
+  id,
+  nombre,
+  etiqueta,
+  precio,
+  talla: 'superior',
+  fotos: fotos.map((foto) => rutaImagen(foto.ruta)),
+});
 const precioTexto = new Intl.NumberFormat('es-CL', {
   style: 'currency',
   currency: 'CLP',
@@ -12,12 +22,14 @@ const precioTexto = new Intl.NumberFormat('es-CL', {
 }).format(precio);
 ---
 
-<article class="card">
-    <!-- Carrusel de 2 fotos: estáticas, cambian con las flechas -->
-    <div class={`card__img ${clase} card__carrusel`} data-carrusel role="group" aria-label={aria}>
+<article class="card" data-modal-producto={datosModal}>
+    <!-- Carrusel de 2 fotos: estáticas, cambian con las flechas.
+         Clic en la foto abre la vista rápida; las flechas no (tienen su propio listener). -->
+    <div class={`card__img ${clase} card__carrusel`} data-modal-abrir data-carrusel role="group" aria-label={aria}>
         {fotos.map((foto, i) => (
             <img draggable="false" class={`card__foto${i === 0 ? ' is-activa' : ''}`}
-                 src={rutaImagen(foto.ruta)} alt={foto.alt} width="683" height="1024">
+                 src={rutaImagen(foto.ruta)} alt={foto.alt} width="683" height="1024"
+                 loading="lazy" decoding="async">
         ))}
         <button class="card__flecha card__flecha--prev" type="button" aria-label="Ver imagen anterior">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none"
@@ -36,7 +48,7 @@ const precioTexto = new Intl.NumberFormat('es-CL', {
     </div>
     <div class="card__body">
         <span class="card__tag">{etiqueta}</span>
-        <h3 class="card__title">{nombre}</h3>
+        <h3 class="card__title"><button class="card__abrir" type="button" data-modal-abrir>{nombre}</button></h3>
         <p class="card__price">{precioTexto}</p>
         <div class="tallas" data-tallas data-talla-tipo="superior"></div>
         <button class="btn btn--small" data-id={id} data-nombre={nombre}

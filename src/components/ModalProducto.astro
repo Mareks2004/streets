@@ -1,0 +1,27 @@
+---
+/* Vista rápida ÚNICA de STREETS: se usa en las 5 rutas (BaseLayout).
+   Conjuntos y prendas individuales comparten este mismo panel; el contenido
+   lo genera modal-producto.js según los datos que lleva cada card.
+
+   Colores y tamaño se piden con utilidades de Tailwind (§8: el CSS sin capa
+   ganaría a las utilidades, por eso aquí no se repiten esas declaraciones).
+   #modal-titulo y #modal-precio viven en el contenido y JS los traslada a la
+   columna derecha (prenda) o al bloque superior (conjunto). */
+---
+
+<div class="modal-overlay bg-black/80 backdrop-blur-sm" id="modal-overlay"></div>
+
+<aside class="modal" id="modal-producto" role="dialog" aria-modal="true"
+       aria-labelledby="modal-titulo" aria-hidden="true" inert>
+    <div class="modal__inner max-h-[90vh] w-[95%] max-w-4xl overflow-y-auto rounded-2xl border border-white/10 bg-[#111113]">
+        <header class="modal__header sticky top-0 z-20 flex items-start justify-between gap-4 bg-[#111113] px-6 py-5">
+            <p class="modal__eyebrow" id="modal-eyebrow">Producto</p>
+            <button class="modal__close" id="modal-close" type="button" aria-label="Cerrar">✕</button>
+        </header>
+
+        <div class="modal__content px-6 pb-6" id="modal-contenido">
+            <h2 class="modal__title" id="modal-titulo"></h2>
+            <p class="modal__precio" id="modal-precio"></p>
+        </div>
+    </div>
+</aside>

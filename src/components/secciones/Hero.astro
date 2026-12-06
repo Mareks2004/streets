@@ -12,7 +12,7 @@ import { rutaImagen, srcsetHero } from '../../utils/rutas.js';
                             srcset={srcsetHero}>
                     <!-- Respaldo JPEG (navegadores sin AVIF): 1280 px, 132 KB -->
                     <img class="hero__foto" src={rutaImagen('hero/streets-1280.jpg')} alt=""
-                         width="1280" height="853" fetchpriority="high" decoding="async">
+                         width="1280" height="853" loading="eager" fetchpriority="high" decoding="async">
                 </picture>
             </div>
             <div class="container hero__content text-center">

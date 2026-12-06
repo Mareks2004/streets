@@ -17,15 +17,17 @@
    - Movimiento: se hace con scroll horizontal (viewport.scrollLeft)
      animado con requestAnimationFrame. No usa @keyframes CSS, así las
      flechas pueden saltar exactamente una card (ancho + margen) con
-     easing y envolver el bucle sin saltos visibles.
+     easing y envolver el bucle sin saltos visibles. El rAF SOLO corre cuando
+     la escena está cerca del viewport (IntersectionObserver), para no gastar
+     frames durante el scroll del resto de la página.
    - Pausa al pasar el mouse (solo puntero fino) o al deslizar en táctil;
      se reanuda al salir. El auto-avance NO depende de prefers-reduced-motion
      (la sección siempre se mueve); esa preferencia solo quita el easing de
      las flechas (salto instantáneo).
 
-   La portada de cada card es un <button class="marquesina__abrir">:
-   al pulsarlo, modal-conjunto.js abre la ventana flotante con las
-   2 piezas del conjunto. El botón "Agregar" lo gestiona carrito.js
+   La portada y el título de cada card llevan `data-modal-abrir`:
+   al pulsarlos, modal-producto.js abre la vista rápida con las 2
+   piezas del conjunto. El botón "Agregar" lo gestiona carrito.js
    por delegación (sin tocarlo).
 
    Requiere servirse por http (Live Server); no uses file://.
@@ -52,20 +54,23 @@ const escapar = (texto) => String(texto)
     .replace(/'/g, '&#39;');
 
 /* Genera el HTML de una card de la marquesina.
-   La portada es un <button> (abre el modal); "Agregar" añade el conjunto completo. */
+   La portada y el título son botones que abren el modal; "Agregar" añade el
+   conjunto completo. `data-modal-conjunto` identifica el conjunto al delegado. */
 const crearCard = (c) => `
-    <article class="card marquesina__card" data-conjunto="${escapar(c.id)}">
-        <button class="card__img marquesina__abrir" type="button"
+    <article class="card marquesina__card" data-conjunto="${escapar(c.id)}"
+             data-modal-conjunto="${escapar(c.id)}">
+        <button class="card__img marquesina__abrir" type="button" data-modal-abrir
                 aria-label="Ver piezas del ${escapar(c.nombre)}">
             <img class="card__foto is-activa" draggable="false"
                  src="${escapar(c.portada)}" alt="${escapar(c.nombre)}"
+                 width="683" height="1024"
                  style="object-position: ${escapar(c.posicion || '50% 50%')}"
-                 loading="eager" decoding="async">
+                 loading="lazy" decoding="async">
             <span class="marquesina__ver">Ver conjunto</span>
         </button>
         <div class="card__body">
             <span class="card__tag">${escapar(c.tag || 'Nuevo')}</span>
-            <h3 class="card__title">${escapar(c.nombre)}</h3>
+            <h3 class="card__title"><button class="card__abrir" type="button" data-modal-abrir>${escapar(c.nombre)}</button></h3>
             <p class="card__price">${formatearCLP(c.precio)}</p>
             <button class="btn btn--small" data-id="${escapar(c.id)}"
                     data-nombre="${escapar(c.nombre)}"
@@ -131,6 +136,8 @@ if (track) {
         // (Chrome lo redondea a entero: un incremento sub-píxel podía no aplicarse).
         let pos = viewport.scrollLeft;
         let ultimoFijado = pos; // último valor que nosotros escribimos en scrollLeft
+        let marcha = false;     // solo hay rAF activo mientras la escena es visible
+        let cuadro = 0;         // id del requestAnimationFrame, para poder cancelarlo
 
         /* Envuelve una posición dentro de [0, anchoSet) sin salto visual (el set se repite) */
         const envolver = (p) => {
@@ -192,8 +199,10 @@ if (track) {
 
         const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-        /* Bucle principal: auto-avance o salto de una card */
+        /* Bucle principal: auto-avance o salto de una card.
+           Se detiene solo (sin reprogramarse) cuando `marcha` es false. */
         const animar = (ahora) => {
+            if (!marcha) return;
             const dt = Math.min(ahora - ultimo, 50); // limita el salto al volver a la pestaña
             ultimo = ahora;
 
@@ -215,7 +224,21 @@ if (track) {
 
             viewport.scrollLeft = pos;
             ultimoFijado = pos;
-            requestAnimationFrame(animar);
+            cuadro = requestAnimationFrame(animar);
+        };
+
+        /* Arranca/para el bucle según visibilidad. Al reanudar se reinicia
+           `ultimo` para que el dt no cuente el tiempo que estuvo fuera. */
+        const iniciar = () => {
+            if (marcha) return;
+            marcha = true;
+            ultimo = performance.now();
+            cuadro = requestAnimationFrame(animar);
+        };
+        const detener = () => {
+            marcha = false;
+            if (cuadro) cancelAnimationFrame(cuadro);
+            cuadro = 0;
         };
 
         /* En táctil: pausa al deslizar y reanuda un instante después.
@@ -238,11 +261,25 @@ if (track) {
         prev.addEventListener('click', () => mover(-1));
         next.addEventListener('click', () => mover(1));
 
-        window.addEventListener('resize', medir);
+        window.addEventListener('resize', medir, { passive: true });
         medir();
-        requestAnimationFrame(animar);
+
+        /* Solo animar cuando la marquesina está a punto de entrar en pantalla
+           (200 px de margen). Fuera de ahí no se agendan frames. Si el navegador
+           no soporta IntersectionObserver, se mantiene el comportamiento de siempre. */
+        if ('IntersectionObserver' in window) {
+            const observador = new IntersectionObserver((entradas) => {
+                entradas.forEach((entrada) => {
+                    if (entrada.isIntersecting) iniciar();
+                    else detener();
+                });
+            }, { rootMargin: '200px 0px' });
+            observador.observe(escena);
+        } else {
+            iniciar();
+        }
     }
 }
 
-/* La exporta modal-conjunto.js para rellenar la ventana flotante */
+/* La exporta modal-producto.js para rellenar la ventana flotante */
 export { CONJUNTOS, ordenarConjuntos };

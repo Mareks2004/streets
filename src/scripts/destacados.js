@@ -101,9 +101,10 @@ if (carrusel && track) {
     });
 
     // --- Clic en una card lateral: la trae al centro ---
-    // Se ignoran botones y enlaces (flechas, "Agregar", etc.).
+    // Se ignoran botones, enlaces y los gatillos de la vista rápida (foto y
+    // título): esos clic los abre modal-producto.js, incluso en cards laterales.
     track.addEventListener('click', (e) => {
-        if (e.target.closest('button, a, input')) return;
+        if (e.target.closest('button, a, input, [data-modal-abrir]')) return;
         const card = e.target.closest('.card');
         if (card) {
             const i = cards.indexOf(card);

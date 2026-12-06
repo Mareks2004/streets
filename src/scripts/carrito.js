@@ -182,7 +182,7 @@ const pintar = () => {
         const img = String(item.img);
         const esRuta = /[\/.]/.test(img);
         const miniatura = esRuta
-            ? `<img class="cart-item__img" src="${escapar(img)}" alt="" loading="lazy">`
+            ? `<img class="cart-item__img" src="${escapar(img)}" alt="" width="68" height="68" loading="lazy" decoding="async">`
             : `<div class="cart-item__img ${escapar(img.replace(/[^a-z0-9_-]/gi, ''))}"></div>`;
         return `
             <li class="cart-item" data-clave="${escapar(claveItem(item))}">

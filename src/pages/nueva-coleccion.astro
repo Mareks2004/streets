@@ -1,14 +1,11 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import NuevaColeccion from '../components/secciones/NuevaColeccion.astro';
-import ConjuntoModal from '../components/ConjuntoModal.astro';
 ---
 
 <BaseLayout title="Nueva Colección | STREETS" pagina="nueva-coleccion">
     <NuevaColeccion />
-    <ConjuntoModal slot="modal" />
     <script>
         import '../scripts/marquesina.js';
-        import '../scripts/modal-conjunto.js';
     </script>
 </BaseLayout>

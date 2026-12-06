@@ -6,6 +6,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import CartDrawer from '../components/CartDrawer.astro';
 import WhatsAppFloat from '../components/WhatsAppFloat.astro';
+import ModalProducto from '../components/ModalProducto.astro';
 import { srcsetHero } from '../utils/rutas.js';
 
 const { title, descripcion = 'STREETS - Ropa urbana chilena. Poleras, hoodies y más con identidad local.', pagina = 'index' } = Astro.props;
@@ -44,6 +45,10 @@ const { title, descripcion = 'STREETS - Ropa urbana chilena. Poleras, hoodies y 
     <Footer />
     <CartDrawer />
 
+    <!-- Vista rápida ÚNICA para todas las rutas: la abre modal-producto.js
+         desde cualquier card (Destacados, marquesina y API de TREINO). -->
+    <ModalProducto />
+
     <!-- Scripts comunes a las 5 rutas (Astro los empaqueta como módulos) -->
     <script>
         import '../scripts/main.js';
@@ -52,9 +57,9 @@ const { title, descripcion = 'STREETS - Ropa urbana chilena. Poleras, hoodies y 
         import '../scripts/cards-anim.js';
         import '../scripts/carrito.js';
         import '../scripts/pago.js';
+        import '../scripts/modal-producto.js';
     </script>
 
     <WhatsAppFloat />
-    <slot name="modal" />
 </body>
 </html>

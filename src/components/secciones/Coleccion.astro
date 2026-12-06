@@ -1,51 +1,52 @@
 ---
+/* Colección Lookbook: dos banners visuales que llevan al catálogo real de la
+   API (sección #tienda de index). Ya no hay grillas estáticas desplegables:
+   los antiguos paneles "Catálogo" y "Accesorios" ahora son accesos directos.
+
+   En index el destino es el ancla #tienda (scroll suave con Lenis, §7).
+   En la ruta de respaldo coleccion.html no existe #tienda, así que el enlace
+   vuelve a index con el filtro elegido en la URL (?categoria=...). */
 import { rutaImagen } from '../../utils/rutas.js';
+
+const { enIndex = true } = Astro.props;
+const destino = (categoria) => enIndex
+    ? '#tienda'
+    : `index.html?categoria=${categoria}#tienda`;
 ---
+
 <section class="section collection py-[90px]" id="coleccion">
-            <div class="container">
-                <div class="section__head text-center mb-[50px]">
-                    <h2 class="section__title">Colección Lookbook</h2>
-                </div>
+    <div class="container">
+        <div class="section__head text-center mb-[50px]">
+            <h2 class="section__title">Colección Lookbook</h2>
+        </div>
 
-                <div class="lookbook grid grid-cols-1 gap-[18px] md:grid-cols-[3fr_2fr]">
-                    <div class="lookbook__item lookbook__item--big lookbook__item--foto">
-                        <img class="lookbook__foto"
-                             src={rutaImagen('otoño-invierno/trebol-barroco.jpg')}
-                             alt="Catálogo de STREETS"
-                             width="1024" height="443"
-                             decoding="async">
-                        <div class="lookbook__overlay">
-                            <h3>Catálogo</h3>
-                            <button type="button" class="btn btn--ghost" id="catalogo-toggle" aria-expanded="false" aria-controls="catalogo">Explorar</button>
-                        </div>
-                    </div>
-                    <div class="lookbook__item lookbook__item--img">
-                        <img class="lookbook__img"
-                             src={rutaImagen('nuestra_historia/1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png')}
-                             alt="Accesorios de STREETS"
-                             width="598" height="798"
-                             decoding="async">
-                        <div class="lookbook__overlay">
-                            <h3>Accesorios</h3>
-                            <button type="button" class="btn btn--ghost" id="accesorios-toggle" aria-expanded="false" aria-controls="accesorios-catalogo">Explorar</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Catálogo desplegable: se abre/cierra con el botón "Explorar" de Catálogo.
-                     Lo puebla catalogo.js con todas las prendas (destacadas + nuevas). -->
-                <div class="catalogo" id="catalogo" aria-hidden="true" inert>
-                    <div class="catalogo__inner">
-                        <div class="catalogo__grid grid grid-cols-2 gap-[18px] md:grid-cols-3 lg:grid-cols-4" id="catalogo-grid"><!-- Lo renderiza catalogo.js --></div>
-                    </div>
-                </div>
-
-                <!-- Catálogo desplegable de Accesorios: se abre/cierra con el botón "Explorar" de Accesorios.
-                     Lo puebla catalogo.js con las 3 piezas de assets/image/accesorios/. -->
-                <div class="catalogo" id="accesorios-catalogo" aria-hidden="true" inert>
-                    <div class="catalogo__inner">
-                        <div class="catalogo__grid grid grid-cols-2 gap-[18px] md:grid-cols-3 lg:grid-cols-4" id="accesorios-grid"><!-- Lo renderiza catalogo.js --></div>
-                    </div>
+        <div class="lookbook grid grid-cols-1 gap-[18px] md:grid-cols-[3fr_2fr]">
+            <div class="lookbook__item lookbook__item--big lookbook__item--foto">
+                <img class="lookbook__foto"
+                     src={rutaImagen('otoño-invierno/trebol-barroco.jpg')}
+                     alt="Catálogo de STREETS"
+                     width="1024" height="443"
+                     loading="lazy" decoding="async">
+                <div class="lookbook__overlay">
+                    <h3>Catálogo</h3>
+                    <a href={destino('todos')} class="btn btn--ghost"
+                       data-tienda-filtro="todos"
+                       aria-label="Explorar todo el catálogo">Explorar</a>
                 </div>
             </div>
-        </section>
+            <div class="lookbook__item lookbook__item--img">
+                <img class="lookbook__img"
+                     src={rutaImagen('nuestra_historia/1_ce2adda5-cfe9-4e8c-a7ee-0c66aef9ed7d.png')}
+                     alt="Accesorios de STREETS"
+                     width="598" height="798"
+                     decoding="async">
+                <div class="lookbook__overlay">
+                    <h3>Accesorios</h3>
+                    <a href={destino('ACCESORIOS')} class="btn btn--ghost"
+                       data-tienda-filtro="ACCESORIOS"
+                       aria-label="Explorar accesorios">Explorar</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

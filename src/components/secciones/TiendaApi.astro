@@ -1,0 +1,50 @@
+---
+/* Catálogo en vivo: productos reales de TREINO (API pública).
+   El marcado es estático; tienda-api.js rellena la grilla, los chips
+   de categoría y el contador con los datos que entrega api-treino.js.
+   Reutiliza .section, .section__head, .catalogo__grid y .card para que
+   el aspecto sea idéntico al del resto del sitio. Los botones "Explorar"
+   del Lookbook apuntan aquí (#tienda) y fijan el filtro (§7). */
+---
+
+<section class="section tienda-api py-[90px]" id="tienda" aria-labelledby="tienda-titulo">
+    <div class="container">
+        <div class="section__head text-center mb-[50px]">
+            <h2 class="section__title" id="tienda-titulo">Catálogo</h2>
+        </div>
+
+        <div class="tienda-api__barra">
+            <label class="tienda-api__buscar">
+                <span class="tienda-api__sr">Buscar productos</span>
+                <input type="search" id="tienda-buscar" placeholder="Buscar poleras, polerones…" autocomplete="off">
+            </label>
+
+            <label class="tienda-api__orden">
+                <span class="tienda-api__sr">Ordenar productos</span>
+                <select id="tienda-orden">
+                    <option value="original">Orden original</option>
+                    <option value="precio-asc">Menor precio</option>
+                    <option value="precio-desc">Mayor precio</option>
+                    <option value="nombre">Nombre A–Z</option>
+                </select>
+            </label>
+
+            <button class="btn btn--small" type="button" id="tienda-actualizar">Actualizar</button>
+        </div>
+
+        <div class="tienda-api__chips" id="tienda-categorias" role="group" aria-label="Filtrar por categoría"><!-- La rellena tienda-api.js --></div>
+
+        <p class="tienda-api__estado" id="tienda-estado" role="status" aria-live="polite">Cargando productos desde TREINO…</p>
+        <p class="tienda-api__contador" id="tienda-contador"></p>
+
+        <!-- Flex en vez de grid: las filas incompletas quedan centradas (§11-69).
+             El ancho de cada card se fija en tienda-api.js (1 / 2 / 4 por fila). -->
+        <div class="catalogo__grid tienda-api__grid flex flex-wrap justify-center gap-6" id="tienda-grid"><!-- La rellena tienda-api.js --></div>
+
+        <!-- Paginación progresiva: empieza con 12 cards y suma 12 por clic.
+             tienda-api.js lo oculta cuando ya no quedan productos. -->
+        <div class="tienda-api__mas">
+            <button class="btn btn--small" type="button" id="tienda-mas" hidden>Cargar más</button>
+        </div>
+    </div>
+</section>

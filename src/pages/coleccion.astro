@@ -4,8 +4,7 @@ import Coleccion from '../components/secciones/Coleccion.astro';
 ---
 
 <BaseLayout title="Colección | STREETS" pagina="coleccion">
-    <Coleccion />
-    <script>
-        import '../scripts/catalogo.js';
-    </script>
+    <!-- Esta ruta de respaldo no tiene la sección #tienda: los botones vuelven
+         a index.html con el filtro en la URL (ver Coleccion.astro). -->
+    <Coleccion enIndex={false} />
 </BaseLayout>

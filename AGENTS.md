@@ -15,8 +15,12 @@
 - **Estilo:** dark, moderna y urbana. **Idioma:** todo (contenido, comentarios, UI) en español.
 - **Estado actual:** proyecto **Astro 7 estático** (desde §11-65). La experiencia principal es
   `src/pages/index.astro`: una sola página con scroll continuo (Inicio → Destacados →
-  Colección → Nueva Colección → Nosotros). Hay **4 rutas de respaldo** (`destacados`,
+  Colección → **Catálogo (API de TREINO, §11-67)** → Nueva Colección → Nosotros). Hay
+  **4 rutas de respaldo** (`destacados`,
   `coleccion`, `nueva-coleccion`, `nosotros`) que muestran una sección cada una para la rúbrica.
+  Desde §11-68 hay una **vista rápida única** (`ModalProducto.astro`) en las 5 rutas: abre desde
+  la foto o el título de cualquier card (Destacados, marquesina y API) con dos modos (prenda /
+  conjunto).
 - **Git:** rama `astro` (trabajo en curso), rama `main` intacta; remoto único `origin` =
   `git@github.com:Mareks2004/streets.git`. **Deploy pendiente de decisión**: el sitio publicado
   (`https://mareks2004.github.io/streets/`) sigue siendo el de `main`; no hay workflow de Pages.
@@ -70,18 +74,20 @@ streets/
     │   ├── nueva-coleccion.astro
     │   └── nosotros.astro
     ├── layouts/
-    │   └── BaseLayout.astro  # <head>, preload condicional, header/footer/drawer, scripts comunes
+    │   └── BaseLayout.astro  # <head>, preload, header/footer/drawer, modal global, scripts comunes
     ├── components/
     │   ├── Header.astro  Footer.astro  CartDrawer.astro
-    │   ├── WhatsAppFloat.astro  ConjuntoModal.astro  ProductoCard.astro
+    │   ├── WhatsAppFloat.astro  ModalProducto.astro  ProductoCard.astro
     │   └── secciones/
     │       ├── Hero.astro  Destacados.astro  Coleccion.astro
+    │       ├── TiendaApi.astro        # sección "Catálogo" con productos en vivo de TREINO
     │       └── NuevaColeccion.astro  Nosotros.astro
-    ├── data/                 # fuentes únicas de datos
-    │   ├── destacados.js  productos.js  conjuntos.js
-    ├── scripts/              # 11 módulos JS vanilla + vendor/
+    ├── data/                 # fuentes únicas de datos (SOLO productos propios)
+    │   └── destacados.js  conjuntos.js   # productos.js se eliminó (§11-67)
+    ├── scripts/              # 12 módulos JS vanilla + vendor/
     │   ├── main.js  scroll.js  tallas.js  cards-anim.js  carrito.js  pago.js
-    │   ├── carrusel.js  destacados.js  catalogo.js  marquesina.js  modal-conjunto.js
+    │   ├── carrusel.js  destacados.js  marquesina.js  modal-producto.js
+    │   ├── api-treino.js  tienda-api.js  # API externa + render/filtros (§7)
     │   └── vendor/ anime.esm.min.js  lenis.mjs
     ├── styles/global.css     # Tailwind v4 (theme+utilities, sin preflight) + estilos propios
     └── utils/rutas.js        # ruta(), rutaImagen(), srcsetHero, imagenHeroRespaldo
@@ -91,6 +97,9 @@ streets/
 - La carpeta es `public/assets/image/` (**singular** `image`). Las fotos se sirven tal cual.
   Muchas llegaron como `.webp` siendo JPEG/PNG y ya están **renombradas** a `.jpg`/`.png`
   (no recomprimir, §8-13). `STREETS.jpg` se conserva pero no se descarga.
+- `catalogo_completo/` y `accesorios/` **se conservan a propósito** aunque ya no tengan
+  referencias en el código (§11-67): el usuario pidió guardar las fotos para poder retroceder.
+  No borrarlas como "huérfanas".
 - Los scripts se importan con `import ... from '../scripts/xxx.js'` dentro de bloques
   `<script>` de Astro; Vite los empaqueta y deduplica en chunks compartidos (p. ej.
   `carrito.js` se evalúa una sola vez aunque lo importen varios módulos).
@@ -110,7 +119,8 @@ streets/
 | Animaciones | **anime.js 4.5.0** vendido en `src/scripts/vendor/anime.esm.min.js`. Importar siempre `./vendor/anime.esm.min.js`, nunca `'animejs'`. No tocar el archivo. |
 | Scroll suave | **Lenis 1.3.27** en `src/scripts/vendor/lenis.mjs`, importado en `scroll.js`. |
 | Tipografías | Google Fonts: Anton, Bahiana, Inter (300–700) y VT323, en un único `<link>` del `<head>`. |
-| Sin frameworks UI | Todo el comportamiento sigue en JS vanilla. |
+| Sin frameworks UI | Todo el comportamiento sigue en JS vanilla (12 módulos). |
+| API externa | **TREINO** (`treino.cl/products.json`), REST pública de Shopify con `Access-Control-Allow-Origin: *`. Sin servidor propio: se consume con `fetch()` desde el navegador (ver §7 y §8-20). |
 
 Variables `:root` (en `global.css`): `--bg:#0a0a0a; --surface:#141414; --surface-2:#1a1a1a;
 --text:#f5f5f5; --text-soft:#9a9a9a; --border:#262626; --accent:#ffffff; --font-display:'Anton';
@@ -127,13 +137,13 @@ Variables `:root` (en `global.css`): `--bg:#0a0a0a; --surface:#141414; --surface
 3. HTML semántico, responsive **mobile-first** (breakpoints 768 y 1024 px), estética dark.
 4. **No modificar ni recomprimir imágenes** (excepto los derivados nuevos del hero, §6).
 5. Estilos en `src/styles/global.css`; interactividad en módulos JS pequeños con nombre descriptivo.
-6. Las fuentes únicas de datos están en `src/data/`: añadir un producto/accesorio/conjunto es
-   añadir un objeto allí; las cards de Destacados se generan desde `DESTACADOS` con
-   `ProductoCard.astro`.
+6. Datos propios en `src/data/` (Destacados y Conjuntos); las cards de Destacados se generan
+   desde `DESTACADOS` con `ProductoCard.astro`. El **Catálogo/Accesorios ya no tiene datos
+   manuales** (§11-67): vienen de la API de TREINO y se filtran en `tienda-api.js`.
 
 ---
 
-## 6. Arquitectura visual (sin cambios respecto a la versión estática)
+## 6. Arquitectura visual (idéntica a la estática + la sección "Catálogo")
 
 - **Header** (`Header.astro`): transparente arriba, `.scrolled` oscuro + blur al pasar 50 px.
   Logo `STR<span>EETS</span>`, nav de 5 enlaces, botón de carrito (`#cart-open` + `#cart-badge`),
@@ -147,25 +157,45 @@ Variables `:root` (en `global.css`): `--bg:#0a0a0a; --surface:#141414; --surface
   teclado, clic en card lateral y **swipe táctil** (solo la card activa se mueve bajo el dedo).
   Finito, sin autoplay; arranca en la 3.ª card. Sin JS: scroller con scroll-snap.
 - **Colección / Lookbook** (`Coleccion.astro`): 2 bloques, Catálogo (foto apaisada 1024×443,
-  `aspect-ratio`, `width:100%`, zoom contenido) y Accesorios (foto vertical con velo). Botones
-  "Explorar" que abren los paneles `#catalogo` y `#accesorios-catalogo` (12 prendas + 3 piezas).
+  `aspect-ratio`, `width:100%`, zoom contenido) y Accesorios (foto vertical con velo). Ambos
+  botones dicen **"Explorar"** y son anclas a `#tienda` con `data-tienda-filtro` (`todos` /
+  `ACCESORIOS`): ya **no hay paneles desplegables** (§11-67). En la ruta de respaldo
+  `coleccion.html` apuntan a `index.html?categoria=...#tienda`.
+- **Catálogo** (`TiendaApi.astro`, solo `index`, entre Colección y Nueva Colección): cards con
+  productos **reales de TREINO** traídos por API. Buscador, chips de categoría, orden por
+  precio/nombre y botón "Actualizar". Usa `.card` y `.catalogo__grid` (mismo diseño), pero el
+  contenedor es **`flex flex-wrap justify-center gap-6`** (§11-69): 1 card en móvil (`w-full`),
+  2 desde `sm` y 4 desde `lg`, con las filas incompletas centradas y los botones alineados por
+  fila. Desde §11-70 la grilla es **progresiva**: 12 cards al inicio y 12 más por clic en
+  `#tienda-mas` ("Cargar más"), que se oculta al agotar la lista; el contador sigue mostrando el
+  total filtrado. Los banners del Lookbook fijan aquí el filtro; el menú no tiene enlace propio y
+  `resaltarSeccion()` simplemente no marca ninguno al pasar por ella (comportamiento correcto,
+  sin cambios en `main.js`).
 - **Nueva Colección** (`NuevaColeccion.astro`): marquesina infinita de 6 conjuntos (3 sets = 18
   cards) movida por `requestAnimationFrame` sobre `scrollLeft` (~38 px/s), 2 flechas, pausa al
-  hover/táctil. La portada abre el **modal** (`ConjuntoModal.astro`) con las 2 piezas y sus tallas.
+  hover/táctil. Desde §11-70 el rAF **solo corre cuando la escena está cerca del viewport**
+  (`IntersectionObserver`, 200 px de margen). La portada y el título abren la **vista rápida**
+  (`ModalProducto.astro`) con las 2 piezas y sus tallas.
 - **Nosotros** (`Nosotros.astro`): foto vertical real + texto, zoom contenido al hover.
 - **Footer** (`Footer.astro`): marca, enlaces a las 5 rutas y logos de redes. **WhatsApp flotante**
   (`WhatsAppFloat.astro`): fijo abajo a la derecha, z-index 90, `wa.me/56975608197` con mensaje.
 - **Drawer del carrito** (`CartDrawer.astro`): 3 pasos (Carrito → Pago → Confirmación), IVA 19 %
   sumado, pago demo con validación Luhn real desactivada (`DEMO_PAGO = true`).
+- **Vista rápida** (`ModalProducto.astro`, §11-68): panel único en las 5 rutas (lo monta
+  `BaseLayout.astro`, sin `slot="modal"`). Fondo `bg-black/80 backdrop-blur-sm`, panel
+  `max-w-4xl w-[95%] max-h-[90vh] overflow-y-auto bg-[#111113] border-white/10`, header sticky
+  con ✕. Modos: **prenda** (foto `object-contain` + miniaturas, tallas y "Agregar al carrito") y
+  **conjunto** (2 piezas en 2 columnas + "Agregar el conjunto completo" con tallas dobles).
 
 ---
 
 ## 7. JavaScript
 
 Módulos en `src/scripts/`. Los bloques `<script>` de `BaseLayout.astro` importan los comunes
-(`main`, `scroll`, `tallas`, `cards-anim`, `carrito`, `pago`); cada página importa los suyos
-(`index`: todos; `destacados`: `carrusel` + `destacados`; `coleccion`: `catalogo`;
-`nueva-coleccion`: `marquesina` + `modal-conjunto`; `nosotros`: ninguno extra).
+(`main`, `scroll`, `tallas`, `cards-anim`, `carrito`, `pago` y **`modal-producto`**); cada página
+importa los suyos (`index`: todos + `tienda-api`; `destacados`: `carrusel` + `destacados`;
+`coleccion`: ninguno extra, §11-67; `nueva-coleccion`: `marquesina`; `nosotros`: ninguno extra).
+`index.astro` importa solo `tienda-api.js`, que a su vez importa `api-treino.js`.
 
 - **`main.js`** — menú hamburguesa (`setMenu`), header `.scrolled`, enlace activo por scroll,
   fundido del hero. `body.no-scroll` bloquea el scroll detrás del menú.
@@ -185,19 +215,45 @@ Módulos en `src/scripts/`. Los bloques `<script>` de `BaseLayout.astro` importa
 - **`scroll.js`** — Lenis (`lerp: 0.1`, `allowNestedScroll: true`), desactiva el `scroll-behavior`
   nativo, anclas con `lenis.scrollTo`, `MutationObserver` de `body.no-scroll`, expone
   `window.lenis`. No se inicializa con `prefers-reduced-motion`.
-- **`catalogo.js`** — importa `PRODUCTOS`/`ACCESORIOS` de `src/data/productos.js`, renderiza las
-  cards con `crearCard()`, monta los 2 paneles con `montarCatalogo()`, llama a
-  `inicializarCarruseles` e `inicializarTallas`. Toggle con `.abierto` + `aria-hidden`/`inert`.
 - **`marquesina.js`** — importa `CONJUNTOS` de `src/data/conjuntos.js`, render + duplicado,
   bucle con acumulador float, flechas con easing, pausa **en vivo** con `matches(':hover')`.
+  Desde §11-70 el bucle se detiene/cancela con `IntersectionObserver` cuando la escena sale de
+  pantalla y se reanuda reiniciando `ultimo` (sin salto de `dt`); `resize` usa listener pasivo.
   Exporta `CONJUNTOS` y `ordenarConjuntos`.
-- **`modal-conjunto.js`** — importa `CONJUNTOS` de `./marquesina.js` (¡eso también evalúa el
-  arranque de la marquesina, es una sola instancia), abre por delegación sobre
-  `.marquesina__abrir`, 2 piezas, foco atrapado, cierre por ✕/overlay/fuera/Escape. El botón
-  `#modal-agregar` lleva `data-tallas-todas` y espera las 2 tallas.
+- **`modal-producto.js`** — vista rápida **global** (§11-68). Importa `CONJUNTOS` directo de
+  `src/data/conjuntos.js` (ya no arranca la marquesina como efecto secundario), lee los datos del
+  DOM (`data-modal-producto` JSON / `data-modal-conjunto` id) y abre por **un delegado en
+  `document`** al pulsar `[data-modal-abrir]` (solo foto y título: excluye `.card__flecha`,
+  `.btn`, `a`, `input` y `.tallas`). Renderiza prenda (foto completa + miniaturas) o conjunto
+  (2 piezas), foco atrapado, cierre por ✕/overlay/fuera/Escape y `body.no-scroll`. El botón
+  `#modal-agregar` lleva `data-tallas-todas` y espera las 2 tallas. Los "Agregar" siguen en
+  `carrito.js` por delegación: el listener del modal solo cierra la ventana.
 - **`tallas.js`** — `TALLAS_SUPERIOR` (XS–XL) e `INFERIOR` (28–38), unisex. Exporta
   `inicializarTallas(raiz)` y `actualizarTallas(boton)`; soporta 1 o 2 selectores por card y
-  escribe la talla combinada (`"M · 32"`) en `data-talla`.
+  escribe la talla combinada (`"M · 32"`) en `data-talla`. El ámbito del botón incluye
+  `.modal__info` (vista rápida de prenda, §11-68) además de `.card__body` y `.modal__pieza-info`.
+- **`api-treino.js`** — único módulo que habla con la API externa. `fetch` a
+  `https://treino.cl/products.json?limit=250`, normalización a nuestro formato (`id` con prefijo
+  `treino-`, precio numérico, hasta 3 fotos, categoría, tallas), filtro de productos sin stock,
+  caché en `localStorage` (`streets-treino-productos-v2`, TTL 15 min) y fallback a copia guardada.
+  Si `product_type` viene vacío, infiere la categoría por nombre (polera/polerón/pantalón/short/
+  chaqueta) antes de caer en `ACCESORIOS`, para no colar prendas en Accesorios.
+  Exporta `obtenerProductos({ forzar })` → `{ productos, origen: 'api'|'cache'|'cache-antigua' }`.
+- **`tienda-api.js`** — renderiza `#tienda-grid` con el mismo markup que el resto del sitio, genera
+  los chips de categoría desde los datos y añade búsqueda (sin tildes), orden y botón "Actualizar".
+  `seleccionarCategoria(valor)` es compartida por los chips y por los enlaces
+  `[data-tienda-filtro]` de los banners del Lookbook (delegación sobre `document`, sin interceptar
+  el clic para que `scroll.js` haga el scroll suave). Lee `?categoria=` al cargar, para la ruta de
+  respaldo `coleccion.html`. Llama a `inicializarCarruseles(grid)` e `inicializarTallas(grid)` tras
+  cada render. El "Agregar" lo gestiona `carrito.js` por delegación (§8-21). Cada `<article>`
+  lleva el producto normalizado en `data-modal-producto` (JSON escapado) y la foto/título el
+  gatillo `data-modal-abrir`, así que la vista rápida funciona también tras filtrar. El markup de
+  la card es `flex flex-col` (con `.card__body flex flex-1 flex-col`), título con
+  `line-clamp-2 min-h-[2.75rem]` y bloque final de tallas + botón con `mt-auto` (§11-69).
+  Desde §11-70 aplica paginación sobre el conjunto **ya filtrado y ordenado**: pinta
+  `visibles.slice(0, cantidadVisible)` (12 + 12 por clic), oculta `#tienda-mas` cuando no quedan
+  más y reinicia el contador al cambiar categoría, búsqueda u orden (y al recargar la API). Las
+  fotos llevan `width`/`height` y `loading` eager solo en la portada visible.
 
 ---
 
@@ -238,6 +294,64 @@ Módulos en `src/scripts/`. Los bloques `<script>` de `BaseLayout.astro` importa
 19. Vite deduplica los módulos importados desde varios bloques `<script>` en chunks compartidos:
     no hay doble ejecución de `carrito.js`/`tallas.js`, pero no dupliques estados nuevos sin
     verificarlo en `dist/_astro/`.
+20. La API de TREINO (`products.json`) responde con `Access-Control-Allow-Origin: *`, así que se
+    consume con `fetch()` directo: **no hace falta proxy ni servidor Node** y el deploy sigue siendo
+    estático. Si se cambia de tienda, lo primero es comprobar ese header (Malaño/badyear.net es
+    WordPress y no expone `/products.json`).
+21. `carrito.js` escucha `.btn[data-id]` por **delegación sobre `document`**: las cards que crea
+    `tienda-api.js` después de cargar la página se agregan al carrito sin enlazarlas. No añadir un
+    segundo listener ni importar `carrito.js` desde `tienda-api.js` (ya importa `formatearCLP`).
+22. Caché de la API en `streets-treino-productos` (TTL 15 min). Hay **tres** estados de texto en
+    `#tienda-estado`: recién actualizado, copia guardada vigente y copia antigua sin conexión.
+    El botón "Actualizar" fuerza la petición (`forzar: true`). Al cambiar la forma de los datos,
+    hay que limpiar esa clave de `localStorage` en el navegador de prueba.
+23. TREINO usa tallas XS–XXL y el selector propio es XS–XL: se toma la **intersección** para no
+    modificar `tallas.js` (eso cambiaría las 5 cards de Destacados y el catálogo). Los accesorios
+    no llevan selector. Se descartan productos sin stock/precio/foto para no pintar cards muertas
+    (de 72 products quedan ~62).
+24. Todo lo que viene de la API se **escapa** antes de `innerHTML` (nombre y URL de imagen) y los
+    ids llevan prefijo `treino-`: sin eso, un id numérico podría colisionar con los productos
+    propios en la clave `id::talla` del carrito.
+25. `--window-size` de Chrome headless impone un mínimo de **500 px**, así que no sirve para medir
+    320/375/390. Usar CDP `Emulation.setDeviceMetricsOverride` (o Firefox) para verificar desborde.
+26. La vista rápida la abre **un solo delegado en `document`** que lee el `closest()` a
+    `[data-modal-producto]` / `[data-modal-conjunto]`; por eso funciona también en las cards que
+    `tienda-api.js` recrea al filtrar. El gatillo es solo foto/título (`data-modal-abrir`): si los
+    atributos de datos se movieran al botón "Agregar", se rompería la lectura (§11-68).
+27. El producto se serializa como JSON en `data-modal-producto`: hay que **escapar las comillas**
+    antes de meterlo en el HTML. Los conjuntos viajan solo por id (`data-modal-conjunto`) y se
+    resuelven desde `src/data/conjuntos.js`, **no** desde `marquesina.js` (importarlo arrancaba la
+    marquesina como efecto secundario).
+28. Tras un swipe en Destacados, `destacados.js` cancela el clic en fase de captura; como el modal
+    se abre por delegación en fase de burbujeo, un clic inmediato tras el gesto **no** abre la
+    ventana. Es intencionado (evita aperturas accidentales) y se comprueba en la verificación.
+29. El tamaño/fondo/borde del modal son utilidades de Tailwind escritas en `ModalProducto.astro`.
+    Si se repiten en `global.css` sin `@layer`, el CSS sin capa gana y las utilidades dejan de
+    aplicar: por eso `max-w-4xl`, `bg-black/80`, `backdrop-blur-sm`, etc. deben estar en las clases
+    del componente y medirse en `dist/_astro/BaseLayout.*.css` tras el build.
+30. En la grilla de la tienda, `mt-auto` solo funciona si la card estira a la altura de la fila:
+    hace falta `flex flex-col` en `<article>` y `flex flex-1 flex-col` en `.card__body` (el flex
+    container da `align-items: stretch` por defecto). Además, `line-clamp-2` en el `<h3>` **no**
+    recorta el texto si dentro hay un `<button>` (es una caja atómica): hay que poner el clamp
+    también en `.card__abrir` (§11-69). Los anchos `calc(50%-0.75rem)` y `calc(25%-1.125rem)`
+    los normaliza Tailwind con espacios en el CSS generado; no escribirlos a mano en `global.css`.
+31. `content-visibility: auto` solo en `.collection`, `.tienda-api`, `.about` y las cards de la
+    API (`contain-intrinsic-size: auto 534px`). **No** ponerlo en `.marquesina` (marquesina.js
+    mide `paso`/`anchoSet` con `getBoundingClientRect` al iniciar y una caja omitida daría ceros)
+    ni en `#destacados` (su entrada se observa con `IntersectionObserver`). Los valores de
+    `contain-intrinsic-size` se midieron a 390/768/1366 px antes de fijarlos.
+32. La paginación se aplica **después** de filtrar y ordenar, nunca a la caché de la API: el
+    contador muestra el total filtrado y el botón se oculta con `mas.hidden`. Al cambiar cualquier
+    filtro hay que llamar a `reiniciarPagina()`; si no, una búsqueda corta heredaría el contador
+    de la lista anterior y parecería que faltan cards.
+33. Las transiciones shorthand (`transition: var(--transition)`) animaban TODO; se sustituyeron
+    por listas concretas (`background-color`, `color`, `border-color`, `transform`, `opacity`).
+    ⚠️ Editar `global.css` por número de línea puede destruir reglas de **una sola línea** (pasó con
+    `.footer__links a` y generó un warning de Lightning CSS en el build): verificar con `git diff`.
+34. El `backdrop-filter` del header (12 px) se quitó: repintar el blur en cada frame del scroll es
+    caro. Ahora `.header.scrolled` usa `rgba(10,10,10,.9)`. Los blur del overlay del modal y del
+    drawer se conservan porque solo existen con `body.no-scroll` (página detenida). El rAF de la
+    marquesina también se detiene fuera de pantalla (§7).
 
 ---
 
@@ -246,17 +360,38 @@ Módulos en `src/scripts/`. Los bloques `<script>` de `BaseLayout.astro` importa
 **Hecho:** migración a Astro (§11-65) sin cambios visuales: 5 rutas generadas, componentes
 compartidos, datos centralizados, Tailwind v4 integrado, rutas con `BASE_URL`, 74 imágenes en
 `public/`. Todo lo funcional de la versión estática sigue igual: carrito con tallas e IVA, pago
-demo, carruseles, carrusel apilado con swipe, catálogos desplegables, marquesina infinita,
-modal de conjuntos, hero optimizado, Lenis y diseño responsive.
+demo, carruseles, carrusel apilado con swipe, marquesina infinita, hero optimizado, Lenis y diseño
+responsive. Además (§11-66) hay una **sección "Catálogo"** con la API pública de TREINO: 62
+productos disponibles con búsqueda, filtro por categoría, orden, actualización manual, carrusel de
+fotos, tallas y carrito. Desde §11-67 es la **única** fuente del catálogo: los paneles desplegables
+del Lookbook y sus datos manuales se eliminaron, y los banners "Explorar" llevan a esta sección con
+el filtro ya aplicado. Desde §11-68 hay una **vista rápida única** (prenda o conjunto) que abre
+desde la foto o el título de cualquier card, presente en las 5 rutas. Desde §11-69 la grilla de
+la tienda es flex centrada (1/2/4 cards por fila) con los botones alineados al fondo de cada card.
+Desde §11-70 el catálogo se pagina (12 + 12 con "Cargar más"), las imágenes bajo el primer
+pantallazo son `lazy`/`async` con dimensiones fijas, las transiciones son específicas, el header ya
+no usa blur al scrollear y las secciones inferiores/cards usan `content-visibility`.
 
 **Pendientes:**
 - [ ] **Decidir el deploy** de la rama `astro` (Pages con build de Astro u otro). No hacerlo
       sin consultar: hoy solo está publicada la versión de `main`.
-- [ ] Confirmar visualmente en el navegador del usuario que el aspecto es idéntico al de `main`.
-- [ ] Confirmar en celular real la nitidez del AVIF del hero y la sensación del swipe.
+- [ ] **Autorizar commit/push** de la integración de la API, la unificación del catálogo, la
+      vista rápida, la grilla centrada y la optimización de rendimiento (§11-70): los cambios están
+      en el working tree de `astro`, aún **no commiteados ni subidos** (petición expresa).
+- [ ] Confirmar visualmente en el navegador del usuario que el aspecto es idéntico al de `main`
+      y que la sección "Catálogo" encaja bien entre Colección y Nueva Colección (ahora los banners
+      del Lookbook llevan a ella, §11-67).
+- [ ] **Confirmar visualmente la vista rápida** (§11-68) en el navegador del usuario: tamaño del
+      panel, fotos sin recortes, miniaturas, tallas y botones; era un modal que se había revertido
+      antes (§11-53) y ahora se reintrodujo por petición expresa.
+- [ ] Confirmar en celular real la nitidez del AVIF del hero, la sensación del swipe y el manejo
+      de la grilla en vivo (ahora 12 cards iniciales + "Cargar más").
+- [ ] **Confirmar visualmente la fluidez del scroll** tras §11-70 (header sin blur, transiciones
+      concretas, `content-visibility`, marquesina pausada fuera de pantalla) y que no hay saltos de
+      layout al acercarse a las secciones diferidas.
 - [ ] Revisar precios orientativos de conjuntos/piezas y de 3 prendas nuevas.
-- [ ] Filtros por categoría; logo real; sección de contacto.
-- [ ] Opcional: reaprovechar fotos/filtros/cuenta atrás de la copia antigua del home.
+- [ ] Logo real; sección de contacto (los filtros por categoría ya están hechos en la tienda API).
+- [ ] Opcional: reaprovechar fotos/cuenta atrás de la copia antigua del home.
 
 ---
 
@@ -270,9 +405,32 @@ firefox --headless --profile $(mktemp -d) --window-size=1366,900 \
   --screenshot /tmp/x.png "http://127.0.0.1:8777/streets/index.html" 2>&1 | grep -iE 'error|syntax'
 ```
 
-- **Conteos esperados en `index`:** 5 cards/carruseles/puntos, 12 prendas en `#catalogo-grid`,
-  3 en `#accesorios-grid`, 18 cards de marquesina, 2 flechas, modal cerrado con
-  `#modal-agregar` deshabilitado, `window.lenis` presente.
+- **Conteos esperados en `index`:** 5 cards/carruseles/puntos, 2 enlaces "Explorar" en el Lookbook
+  (sin paneles `#catalogo`/`#accesorios-catalogo`), **12 cards en `#tienda-grid`** y `#tienda-mas`
+  visible (el total, ~62 de 72 según stock, va en `#tienda-contador`; nunca escribir el número a
+  mano), 18 cards de marquesina, 2 flechas, modal cerrado con `#modal-agregar` deshabilitado,
+  `window.lenis` presente.
+- **Grilla de la tienda (§11-69):** `#tienda-grid` debe calcular `display: flex`, `flex-wrap: wrap`,
+  `justify-content: center` y `gap: 24px`; las cards miden el ancho del contenedor a 390 px,
+  `(ancho - 24px)/2` a 768 px y `(ancho - 72px)/4` a 1366 px. Con 9/10/11 productos las filas
+  son 4+4+1 / 4+4+2 / 4+4+3 y la última queda centrada. El bloque del botón lleva la clase
+  `mt-auto` (el `margin-top` computado se resuelve a px, no a `auto`) y todos los botones de una
+  fila comparten el mismo `bottom`. El título mide 44 px de alto aunque tenga una sola línea.
+- **API:** comprobar que `#tienda-estado` termina en "actualizados ahora desde TREINO" (o en
+  alguna de las dos variantes de copia guardada) y que los chips salen de los datos. Probar los
+  dos banners "Explorar": el de Catálogo deja `Todos` is-activo y muestra 12 cards con "Cargar más"; el de
+  Accesorios deja `ACCESORIOS` is-activo y solo cards de accesorios (§11-67). Probar
+  que "Cargar más" suma 12, que el botón desaparece al agotar la lista y que cambiar de
+  categoría o buscar reinicia a 12 (§11-70). Para medir
+  viewports <500 px con Chrome headless usar CDP (§8-25), no `--window-size`.
+- **Rendimiento (§11-70):** `getComputedStyle(...).contentVisibility === 'auto'` en
+  `.collection`, `.tienda-api`, `.about` y cards de la API; `.header.scrolled` sin
+  `backdrop-filter`; imágenes de Destacados/Colección/Nosotros/marquesina/modal con
+  `loading="lazy"`, `decoding="async"` y `width`/`height`, salvo el hero (`eager` + `high`) y
+  WhatsApp (`eager`). Con la marquesina fuera de pantalla su `scrollLeft` no cambia en 500 ms;
+  al llevar `#nueva-coleccion` al viewport avanza ~38 px/s; al salir se detiene. Todos los
+  listeners de `scroll`/`touchstart`/`resize` propios son `{ passive: true }`. Verificado con
+  28/28 comprobaciones CDP (Chrome headless + API inyectada) y comprobación con la API real.
 - **Hero:** a 390 px debe pedir `streets-960.avif`; a 1366 px, `streets-1920.avif`. El
   `imagesrcset` del preload debe ser idéntico al `srcset` del `<source>` (una sola descarga).
 - **Responsive:** `document.documentElement.scrollWidth == clientWidth` a 320/375/390/430 px
@@ -1051,6 +1209,152 @@ firefox --headless --profile $(mktemp -d) --window-size=1366,900 \
       marquesina, modal con 2 piezas y tallas combinadas, carrito con talla, y AVIF correcto
       (960 a 390 px, 1920 a 1366 px); `scrollWidth == clientWidth` a 390 y 1366 px en las 5.
 
+66. **Integración de una API real (TREINO) — sección "Tienda en vivo".** El profesor pidió
+    "interactivo + API". Se evaluó Malaño (`malano.cl` no resuelve; `badyear.net/products.json`
+    da 404) y se eligió **TREINO**, tienda urbana chilena cuya API Shopify (`/products.json`)
+    responde 200 con CORS abierto. Se mantiene el sitio **estático**: `fetch()` directo desde el
+    navegador, sin proxy, sin SSR y sin dependencias nuevas.
+    - **Archivos nuevos:** `src/scripts/api-treino.js` (único que habla con la API; normaliza
+      id con prefijo `treino-`, precio numérico, hasta 3 fotos, categoría, tallas; descarta sin
+      stock/precio/foto; caché `streets-treino-productos` con TTL 15 min y fallback),
+      `src/scripts/tienda-api.js` (render + búsqueda sin tildes + chips de categoría derivados
+      de los datos + orden por precio/nombre + "Actualizar" + tres estados de texto) y
+      `src/components/secciones/TiendaApi.astro` (sección `#tienda` con `.section`,
+      `.section__head`, `.catalogo__grid` y `.card`, sin enlace propio en el nav).
+    - **Ediciones mínimas:** `src/pages/index.astro` importa el componente entre Colección y
+      Nueva Colección e importa `tienda-api.js`; `src/styles/global.css` solo **añade** reglas
+      `.tienda-api__…` al final. **No se tocaron** `BaseLayout.astro`, `carrito.js`, `tallas.js`,
+      `carrusel.js`, `main.js`, los datos propios de `src/data/` ni los `vendor/`.
+    - Interactividad reutilizada: el "Agregar" funciona por la delegación ya existente en
+      `carrito.js` (§8-21) y cada render llama a `inicializarCarruseles(grid)` e
+      `inicializarTallas(grid)`. Las tallas de TREINO son XS–XXL y las propias XS–XL: se usa la
+      intersección XS–XL para no alterar el selector global; los accesorios van sin talla.
+      Todo el texto externo se escapa antes de `innerHTML` (§8-24).
+    - **Verificado por HTTP** (Chrome headless + CDP, `npm run build` + `npm run preview`):
+      5 rutas compilan; 62 cards en `#tienda-grid`, selectores de talla en las prendas, chips
+      Todos/Accesorios/Chaquetas/Pantalones/Poleras/Polerones/Shorts generados desde los datos;
+      buscar "poleron" → 11 cards correctas; filtro POLERON → 11; orden precio-asc correcto;
+      elegir XS habilita "Agregar" y el carrito queda con "Talla: XS" y badge 1; sin errores JS;
+      fallback sin red muestra aviso y fallback con caché antigua muestra 2 cards de prueba;
+      caché normal en la segunda carga; 6 secciones en orden; la sección no aparece en las otras
+      4 rutas; `scrollWidth == clientWidth` a 320/375/390/430/768/1366 px; 1 solo preload del
+      hero. **Sin commit ni push**: pendiente de autorización del usuario (§9 y §12-10).
+
+67. **Unificación del catálogo: los banners del Lookbook llevan a la API.** El usuario pidió
+    eliminar los catálogos manuales para no tener dos fuentes de productos y que los botones
+    "Explorar" llevaran a la tienda en vivo.
+    - **Eliminados:** los paneles `#catalogo` y `#accesorios-catalogo` de `Coleccion.astro`, el
+      script `src/scripts/catalogo.js`, el archivo `src/data/productos.js` (12 prendas + 3
+      accesorios), los imports en `index.astro`/`coleccion.astro` y el CSS de `.catalogo`,
+      `.catalogo__inner`, `.catalogo.abierto` (incluida su anulación en `prefers-reduced-motion`).
+      Se conserva `.catalogo__grid`, que usa la tienda. Los scripts bajan a **12 módulos**.
+      **Las fotos de `catalogo_completo/` y `accesorios/` NO se borraron**: el usuario pidió
+      guardarlas para poder retroceder (§3, §12-11).
+    - **Banners:** los dos "Explorar" siguen igual visualmente pero ahora son `<a>` a `#tienda`
+      con `data-tienda-filtro="todos"` / `"ACCESORIOS"`; el scroll suave lo hace `scroll.js`
+      (Lenis) sin lógica nueva. En `coleccion.html` (que no tiene `#tienda`) apuntan a
+      `index.html?categoria=...#tienda` (propiedad `enIndex={false}` del componente).
+    - **`tienda-api.js`:** extrae `seleccionarCategoria(valor)` compartida por los chips y por los
+      enlaces `[data-tienda-filtro]` (delegación sobre `document`, sin `preventDefault`). Fija el
+      filtro **antes** de que llegue la API, limpia el buscador y valida el parámetro al cargar
+      (un valor inexistente cae a "Todos"). El título visible pasa de "Tienda en vivo" a
+      **"Catálogo"**, con subtítulo integrado a la marca.
+    - **Nav sin cambios:** "Colección" sigue siendo `#coleccion` en `index`; las 4 rutas de
+      respaldo siguen compilando. Sin dependencias nuevas ni frameworks UI.
+    - **Verificado:** `npm run build` compila las 5 rutas; cero referencias a `catalogo.js`,
+      `productos.js`, `catalogo-toggle`, `accesorios-toggle`, `#catalogo-grid` ni
+      `#accesorios-grid`. **Sin commit ni push** (petición expresa del usuario).
+
+68. **Vista rápida única para prendas y conjuntos.** El usuario pidió rediseñar y unificar la
+    ventana que antes era solo de conjuntos (y que se había revertido en §11-53), para que abra
+    también desde Destacados y desde la API. Cambios:
+    - **Renombrados:** `ConjuntoModal.astro` → `ModalProducto.astro` y `modal-conjunto.js` →
+      `modal-producto.js` (archivos viejos eliminados, cero referencias). `BaseLayout.astro` monta
+      el modal **global en las 5 rutas** e importa el script entre los comunes; las páginas ya no
+      pasan `slot="modal"` ni importan el modal por separado.
+    - **Diseño:** overlay propio `.modal-overlay` con `bg-black/80 backdrop-blur-sm`; panel
+      `max-w-4xl w-[95%] max-h-[90vh] overflow-y-auto rounded-2xl border border-white/10
+      bg-[#111113]`, header `sticky` con ✕ siempre visible, fotos `object-contain` en marcos
+      `aspect-square`/`aspect-[4/5]` con `p-4`. `role="dialog"`, `aria-modal`, `aria-hidden`/`inert`
+      al cerrar, foco atrapado y devuelto, `body.no-scroll`; cierre por ✕, Escape, overlay o clic
+      fuera. Los tamaños/fondo son utilidades de Tailwind en el componente (§8-29).
+    - **Datos y gatillos:** un delegado en `document` lee `closest('[data-modal-producto],
+      [data-modal-conjunto]')`: JSON **escapado** para prendas (`ProductoCard.astro` y
+      `tienda-api.js`) e id para conjuntos (`marquesina.js`, resuelto desde `src/data/conjuntos.js`
+      sin importar `marquesina.js`). Solo abren la foto y el título (`data-modal-abrir`); se
+      ignoran `.card__flecha`, `.btn`, `a`, `input` y `.tallas`. Funciona tras filtrar la API.
+    - **Modos:** *prenda* → `#modal-imagen` + miniaturas clicables `[data-miniatura]`, tallas y
+      "Agregar al carrito"; *conjunto* → `#modal-piezas` en `grid-cols-1 md:grid-cols-2`, 2 piezas
+      con foto/nombre/precio/talla y `#modal-agregar` ("Agregar el conjunto completo", con
+      `data-tallas-todas` y tallas combinadas `M · 32`). Los "Agregar" siguen en `carrito.js` por
+      delegación: el listener del modal solo cierra la ventana.
+    - **Integraciones mínimas:** `tallas.js` añadió `.modal__info` al ámbito del botón;
+      `destacados.js` excluye `[data-modal-abrir]` del handler "clic en card lateral = centrar"
+      (foto y título abren el modal aunque la card no sea la activa); se reescribió el bloque MODAL
+      de `global.css` (miniaturas, `.card__abrir`, cursor y `prefers-reduced-motion`). Sin
+      dependencias nuevas ni frameworks UI.
+    - **Verificado:** `npm run build` compila las 5 rutas; **60/60 comprobaciones por CDP**
+      (Chrome headless + `npm run preview`) sin errores JS: modal en las 5 rutas y sin modal viejo;
+      medidas del panel (896 px de ancho, `max-height` = 90 % del viewport, fondo `#111113`, borde
+      10 %, blur, header sticky); Destacados activa y lateral por foto y por título; miniaturas;
+      tallas simples y dobles; "Agregar" cierra y abre el drawer con la talla guardada; flechas de
+      foto y "Agregar" de card **no** abren; ✕/Escape/clic fuera cierran y devuelven el foco;
+      conjunto en 2 columnas; API con 3 fotos y accesorio sin selector; cards recreadas tras
+      filtrar; `scrollWidth == clientWidth` a 320/375/1366 px en las 5 rutas.
+    - **Sin commit ni push** (petición expresa del usuario). Queda pendiente la confirmación
+      visual del usuario (§9).
+
+69. **Grilla de la tienda centrada y cards alineadas.** El usuario pidió que nunca queden cards
+    sueltas a la izquierda ni botones desalineados. Cambios:
+    - **`TiendaApi.astro`:** `#tienda-grid` pasó de `grid grid-cols-2 gap-[18px] md:grid-cols-3
+      lg:grid-cols-4` a **`flex flex-wrap justify-center gap-6`**. Sin `grid` ni columnas fijas:
+      cada fila se centra sola aunque sobre 1, 2 o 3 productos.
+    - **`tienda-api.js`:** el `<article>` lleva `flex w-full flex-col` y anchos responsivos
+      `sm:w-[calc(50%-0.75rem)]` / `lg:w-[calc(25%-1.125rem)]` (1 / 2 / 4 cards por fila; los
+      restantes compensan exactamente `gap-6`). `.card__body` es `flex flex-1 flex-col`, el título
+      `line-clamp-2 min-h-[2.75rem] leading-[1.375rem]` y tallas + botón van dentro de un
+      `<div class="mt-auto">`. El clamp se repite en `.card__abrir` porque un `<button>` es una
+      caja atómica: sin eso un nombre largo seguía ocupando 3–4 líneas dentro del `<h3>` (§8-30).
+      El resto del markup (datos del modal, carrusel, tallas, `data-id`) no cambió.
+    - **Sin CSS nuevo:** Todo se hizo con utilidades de Tailwind ya escaneadas desde
+      `src/scripts/**/*.js`; `global.css` no se tocó. Destacados y marquesina usan la misma clase
+      `.card` pero **no** recibieron estas utilidades, así que su diseño sigue igual.
+    - **Verificado:** `npm run build` compila las 5 rutas; Tailwind genera
+      `calc(50% - .75rem)` y `calc(25% - 1.125rem)` con espacios válidos; **66/66 comprobaciones
+      por CDP** sin errores JS a 390 / 768 / 1366 px con 9, 10 y 11 productos: contenedor flex
+      centrado con `gap: 24px`, anchos exactos, filas 1×10 / 2×5 / 4+4+2 / 4+4+1 / 4+4+3, última
+      fila centrada en todos los casos, `mt-auto` presente, cards y botones con el mismo `bottom`
+      dentro de cada fila, título de 44 px (2 líneas máx.) y sin desborde horizontal. La talla,
+      el "Agregar" (abre el carrito), la vista rápida desde el título y las flechas del carrusel
+      siguen funcionando. **Sin commit ni push** (petición expresa del usuario).
+
+70. **Auditoría de rendimiento y scroll fluido + paginación del catálogo.** El usuario pidió
+    optimizar el rendimiento y la fluidez del scroll sin cambiar el diseño. Cambios:
+    - **Imágenes:** `loading="lazy" decoding="async"` + `width`/`height` (o proporción fija) en
+      las cards de Destacados (`ProductoCard.astro`), del catálogo (`tienda-api.js`), de la
+      marquesina (`marquesina.js`), del modal (`modal-producto.js`), Colección, Nosotros y
+      miniaturas del carrito (`carrito.js`). El hero queda como única imagen prioritaria
+      (`loading="eager" fetchpriority="high"`); el logo de WhatsApp también es `eager`.
+    - **Paginación (§6/§7):** `POR_PAGINA = 12` en `tienda-api.js`; `pintar()` renderiza solo
+      `visibles.slice(0, cantidadVisible)`; botón `#tienda-mas` en `TiendaApi.astro` (oculto con
+      `hidden` cuando no quedan productos) suma 12 por clic. `reiniciarPagina()` se llama al
+      cambiar categoría, búsqueda, orden y al recargar la API. El contador sigue mostrando el
+      total filtrado; filtros, carruseles, tallas, carrito y vista rápida intactos.
+    - **CSS (`global.css`):** 20 `transition: var(--transition)` sustituidas por propiedades
+      concretas; `.header.scrolled` pasa de `blur(12px)` a `rgba(10,10,10,.9)`; se eliminan los
+      blur de flechas y `.card__tag`; sombras de cards reducidas. `content-visibility: auto` +
+      `contain-intrinsic-size: auto Xpx` en Colección/Tienda/Nosotros y en las cards de la API
+      (valores medidos a 390/768/1366 px; NO en marquesina ni Destacados, §8-31). Estilos nuevos
+      `.tienda-api__mas` para centrar el botón.
+    - **Scroll:** `marquesina.js` detiene/cancela su rAF con `IntersectionObserver` (rootMargin
+      200 px) cuando la escena está fuera de pantalla y lo reanuda sin salto de `dt`; `resize`
+      usa `{ passive: true }`. Ya no hay listeners no pasivos propios (§7).
+    - **Verificado:** `npm run build` compila las 5 rutas sin warnings; 28/28 comprobaciones por
+      CDP (12→24→30 cards, filas centradas, reset por filtros, modal/tallas/carrito, atributos de
+      imagen, `content-visibility`, header sin blur, marquesina detenida/reanudada, sin desborde
+      a 320/375/390/768/1366 px y 0 errores JS) y comprobación con la API real (12 cards,
+      "Cargar más" visible, 62 productos, 7 chips). **Sin commit ni push** (petición expresa).
+      Queda pedir confirmación visual de la fluidez (§9).
 
 ---
 
@@ -1068,6 +1372,11 @@ firefox --headless --profile $(mktemp -d) --window-size=1366,900 \
 7. **No recomprimir imágenes** (salvo los derivados nuevos del hero, que son archivos nuevos).
 8. Escribir comentarios y textos en español.
 9. Antes de animar, releer §8. Tras editar, verificar con `grep` (el editor puede sobrescribir).
-10. Al terminar: borrar archivos/servidores de prueba, `npm run build`, commit en español y
-    `git push origin astro` (o la rama acordada). **No hacer push a `main`.**
+10. Al terminar: borrar archivos/servidores de prueba y `npm run build`. El commit en español y
+    `git push origin astro` (o la rama acordada) **solo con autorización explícita del usuario**;
+    durante la integración de la API (§11-66) pidió dejar los cambios sin subir. **Nunca push a
+    `main`.**
 11. Si el cambio afecta a animaciones o al aspecto, pedir confirmación visual al usuario.
+12. **No borrar `public/assets/image/catalogo_completo/` ni `public/assets/image/accesorios/`**
+    aunque no tengan referencias desde §11-67: el usuario las conserva a propósito para poder
+    retroceder.

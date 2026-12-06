@@ -39,9 +39,10 @@ const LISTAS   = { superior: TALLAS_SUPERIOR, inferior: TALLAS_INFERIOR };
 const ETIQUETAS = { superior: 'Talla', inferior: 'Talla (cintura)' };
 
 /* Ámbitos donde vive el botón que controla un selector:
-   - .card__body      → botón "Agregar" de la card
-   - .modal__pieza-info → botón "Agregar" de una pieza del conjunto */
-const AMBITO_BOTON = '.card__body, .modal__pieza-info';
+   - .card__body        → botón "Agregar" de la card
+   - .modal__pieza-info → botón "Agregar" de una pieza del conjunto
+   - .modal__info       → botón "Agregar al carrito" de la vista rápida */
+const AMBITO_BOTON = '.card__body, .modal__pieza-info, .modal__info';
 
 const escapar = (texto) => String(texto)
     .replace(/&/g, '&amp;')

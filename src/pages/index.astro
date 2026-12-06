@@ -4,23 +4,22 @@ import Hero from '../components/secciones/Hero.astro';
 import Destacados from '../components/secciones/Destacados.astro';
 import Coleccion from '../components/secciones/Coleccion.astro';
 import NuevaColeccion from '../components/secciones/NuevaColeccion.astro';
+import TiendaApi from '../components/secciones/TiendaApi.astro';
 import Nosotros from '../components/secciones/Nosotros.astro';
-import ConjuntoModal from '../components/ConjuntoModal.astro';
 ---
 
 <BaseLayout title="STREETS | Ropa Urbana Chilena">
     <Hero />
     <Destacados />
     <Coleccion />
+    <TiendaApi />
     <NuevaColeccion />
     <Nosotros />
-    <ConjuntoModal slot="modal" />
 
     <script>
         import '../scripts/carrusel.js';
         import '../scripts/destacados.js';
-        import '../scripts/catalogo.js';
+        import '../scripts/tienda-api.js'; // importa api-treino.js por dentro
         import '../scripts/marquesina.js';
-        import '../scripts/modal-conjunto.js';
     </script>
 </BaseLayout>

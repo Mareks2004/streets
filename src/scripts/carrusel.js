@@ -17,7 +17,7 @@
    Requiere servirse por http (Live Server); no uses file://.
 
    Expone `inicializarCarruseles(raiz)` para que otros módulos
-   (p. ej. catalogo.js) puedan inicializar carruseles que se
+   (p. ej. tienda-api.js) puedan inicializar carruseles que se
    generen después de cargar la página.
 */
 
